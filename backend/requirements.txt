@@ -1,0 +1,16 @@
+agno
+google-genai
+fastapi
+python-multipart
+uvicorn[standard]
+sqlalchemy
+greenlet
+duckduckgo-search
+ddgs
+newspaper4k
+lxml_html_clean
+lancedb
+tantivy
+pypdf
+python-dotenv
+python-telegram-bot>=22,<23

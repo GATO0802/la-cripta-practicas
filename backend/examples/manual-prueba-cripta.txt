@@ -1,0 +1,16 @@
+MANUAL DE PRUEBA DE LA CRIPTA
+
+Código de verificación: LUNA-4827.
+La persona encargada de la biblioteca es Marina Solís.
+El mantenimiento de la sala se realiza los jueves a las 18:40.
+La base vectorial de prueba se llama Cámara Azul.
+
+Este manual se utiliza para validar la carga de documentos desde la interfaz de La Cripta y la búsqueda de pasajes relevantes mediante embeddings. La información de este archivo es ficticia y se creó únicamente para la demostración académica.
+
+Para comprobar la recuperación, se puede preguntar cuál es el código de verificación, quién está a cargo de la biblioteca, en qué momento se realiza el mantenimiento o cómo se llama la base vectorial. Las respuestas deben coincidir con los datos escritos en este documento y no con información inventada por el modelo.
+
+La aplicación almacena los pasajes en una base LanceDB local persistente. El proceso de carga extrae el texto, crea fragmentos de mil caracteres con un solapamiento de ciento cincuenta caracteres y genera embeddings con Gemini. La búsqueda compara el significado de la consulta con los vectores almacenados y devuelve hasta tres fragmentos para inspección.
+
+El objetivo de esta prueba es distinguir tres operaciones: cargar el archivo desde la interfaz, inspeccionar los pasajes recuperados por la base vectorial y formular una pregunta al agente para comprobar si utiliza el contenido recuperado. Las capturas deben mostrar las operaciones reales realizadas en la aplicación.
+
+Este archivo no contiene contraseñas, claves de API ni información personal real. No debe utilizarse como fuente de datos de producción.

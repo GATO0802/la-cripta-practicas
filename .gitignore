@@ -1,0 +1,32 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Local Python environments and generated files
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+
+# Local databases and uploaded data
+backend/tmp/
+
+# Frontend dependencies and build output
+**/node_modules/
+**/.next/
+**/out/
+**/build/
+
+# Local logs and validation output
+*.log
+**/.tsupgrader/runtime-validation/*-result.json
+
+# Personal assignment files
+INFORME_PRACTICA_2.md
+capturas-practica2/

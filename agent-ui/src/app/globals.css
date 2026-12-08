@@ -1,0 +1,873 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-border-default: 148, 163, 184, 0.18;
+    --scrollbar-width: 0.25rem;
+  }
+
+  body {
+    @apply bg-[#050b14] text-[#f8fafc];
+  }
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-500/60;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::selection {
+  background: rgba(245, 190, 90, 0.3);
+  color: #fff;
+}
+
+.winter-background {
+  background: radial-gradient(
+      ellipse at 70% 8%,
+      rgba(35, 67, 102, 0.2),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(24, 49, 73, 0.18),
+      transparent 42%
+    ),
+    #050b14;
+}
+
+.winter-sidebar {
+  border-right: 1px solid rgba(226, 232, 240, 0.08);
+  background: radial-gradient(
+      ellipse at 15% 0%,
+      rgba(50, 76, 104, 0.2),
+      transparent 38%
+    ),
+    rgba(7, 14, 24, 0.98);
+}
+
+.winter-footer,
+.winter-glass {
+  border: 1px solid rgba(226, 232, 240, 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(19, 32, 48, 0.94),
+    rgba(10, 18, 30, 0.94)
+  );
+  box-shadow:
+    0 12px 38px rgba(0, 0, 0, 0.22),
+    inset 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+}
+
+.winter-chat-panel {
+  border: 1px solid rgba(226, 232, 240, 0.1);
+  background: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(35, 67, 102, 0.18),
+      transparent 48%
+    ),
+    #08111e;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.winter-input {
+  min-height: 54px;
+  border-radius: 17px;
+  border-color: rgba(226, 232, 240, 0.16);
+  background: rgba(7, 15, 26, 0.97);
+  box-shadow: 0 8px 38px rgba(0, 0, 0, 0.28);
+}
+
+.winter-input:focus {
+  outline: none;
+}
+
+.winter-send-button {
+  background: linear-gradient(135deg, #f3d48b, #d6a94f);
+  color: #12100a;
+  box-shadow: 0 8px 22px rgba(214, 169, 79, 0.16);
+}
+
+.winter-send-button:hover {
+  background: linear-gradient(135deg, #ffe7a9, #e1b95f);
+}
+
+.winter-welcome {
+  isolation: isolate;
+  background: radial-gradient(
+      ellipse at 50% 77%,
+      rgba(28, 54, 80, 0.65),
+      transparent 48%
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(27, 46, 67, 0.7), transparent 58%),
+    linear-gradient(180deg, #07111f 0%, #091625 58%, #0c1a28 100%);
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.2);
+}
+
+.winter-welcome-title {
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.5);
+}
+
+.winter-gold-title {
+  color: #f1d48b;
+  text-shadow: 0 0 28px rgba(234, 195, 106, 0.28);
+}
+
+.winter-snowfall {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.winter-snowflake {
+  position: absolute;
+  top: -8%;
+  left: var(--snow-left);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 8px rgba(210, 230, 255, 0.5);
+  opacity: 0.72;
+  animation: winter-fall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+.winter-garland {
+  position: absolute;
+  z-index: 5;
+  top: -0.5rem;
+  color: rgba(233, 215, 164, 0.76);
+  font-size: clamp(1.25rem, 3vw, 2.2rem);
+  letter-spacing: 0.45rem;
+  text-shadow: 0 0 18px rgba(238, 199, 101, 0.52);
+  animation: winter-garland-glow 3.8s ease-in-out infinite alternate;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.winter-garland-left {
+  left: -0.5rem;
+  transform: rotate(12deg);
+}
+
+.winter-garland-right {
+  right: -0.5rem;
+  transform: rotate(-12deg);
+}
+
+.winter-forest {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 13%;
+  left: 0;
+  height: 40%;
+  overflow: hidden;
+  opacity: 0.82;
+  background: linear-gradient(
+      180deg,
+      transparent 40%,
+      rgba(15, 31, 47, 0.84) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(94, 122, 147, 0.17),
+      transparent 58%
+    );
+}
+
+.winter-forest span {
+  position: absolute;
+  bottom: -12%;
+  width: 0;
+  height: 0;
+  border-right: clamp(34px, 6vw, 84px) solid transparent;
+  border-bottom: clamp(180px, 27vw, 340px) solid #102237;
+  border-left: clamp(34px, 6vw, 84px) solid transparent;
+  filter: drop-shadow(0 10px 0 #0b1a2a);
+}
+
+.winter-forest span::after {
+  position: absolute;
+  top: clamp(82px, 13vw, 160px);
+  left: clamp(-40px, -6vw, -16px);
+  width: 0;
+  height: 0;
+  border-right: clamp(34px, 6vw, 84px) solid transparent;
+  border-bottom: clamp(180px, 27vw, 340px) solid #0d1d30;
+  border-left: clamp(34px, 6vw, 84px) solid transparent;
+  content: '';
+}
+
+.winter-forest span:nth-child(1) {
+  left: 2%;
+  transform: scale(0.82);
+}
+
+.winter-forest span:nth-child(2) {
+  left: 22%;
+  transform: scale(0.62);
+}
+
+.winter-forest span:nth-child(3) {
+  left: 43%;
+  transform: scale(0.78);
+}
+
+.winter-forest span:nth-child(4) {
+  right: 18%;
+  transform: scale(0.68);
+}
+
+.winter-forest span:nth-child(5) {
+  right: 0;
+  transform: scale(0.9);
+}
+
+.winter-mist {
+  position: absolute;
+  z-index: 2;
+  right: -15%;
+  bottom: 15%;
+  left: -15%;
+  height: 21%;
+  border-radius: 50%;
+  background: rgba(180, 203, 222, 0.09);
+  filter: blur(28px);
+  pointer-events: none;
+  animation: winter-mist-drift 18s ease-in-out infinite alternate;
+}
+
+.winter-mist-front {
+  bottom: 6%;
+  opacity: 0.58;
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+.winter-scene {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 4%;
+  left: 0;
+  height: 61%;
+  pointer-events: none;
+}
+
+.winter-character {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 1;
+  filter: drop-shadow(0 10px 13px rgba(0, 0, 0, 0.44));
+  transform-origin: center bottom;
+}
+
+.winter-santa {
+  z-index: 4;
+  bottom: 10%;
+  left: 50%;
+  font-size: clamp(5rem, 13vw, 10.5rem);
+  transform: translateX(-50%);
+}
+
+.winter-santa-emoji {
+  display: block;
+}
+
+.winter-santa-wave {
+  position: absolute;
+  top: 9%;
+  right: -15%;
+  display: block;
+  font-size: 0.32em;
+  transform-origin: 20% 85%;
+}
+
+.winter-reindeer {
+  bottom: 15%;
+  font-size: clamp(3.2rem, 8vw, 6rem);
+  animation: winter-reindeer-tail 4.5s ease-in-out infinite;
+}
+
+.winter-reindeer-left {
+  left: 25%;
+}
+
+.winter-reindeer-right {
+  right: 25%;
+  animation-delay: -1.7s;
+  transform: scaleX(-1);
+}
+
+.winter-reindeer-nose {
+  position: absolute;
+  top: 49%;
+  left: 67%;
+  width: 0.12em;
+  height: 0.1em;
+  border-radius: 50%;
+  background: #bc2634;
+  box-shadow: 0 0 8px rgba(255, 66, 75, 0.48);
+}
+
+.winter-reindeer-eyes {
+  position: absolute;
+  top: 43%;
+  left: 45%;
+  color: #141c25;
+  font-size: 0.12em;
+  letter-spacing: 0.05em;
+  animation: winter-blink 4.8s ease-in-out infinite;
+}
+
+.winter-reindeer-right .winter-reindeer-nose {
+  right: 67%;
+  left: auto;
+}
+
+.winter-reindeer-right .winter-reindeer-eyes {
+  right: 45%;
+  left: auto;
+}
+
+.winter-snowman {
+  bottom: 13%;
+  left: 5%;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+}
+
+.winter-snowman-hat {
+  position: absolute;
+  top: -0.12em;
+  left: 36%;
+  color: #080d15;
+  font-size: 0.48em;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+
+.winter-snowman-emoji {
+  display: block;
+}
+
+.winter-snowman-eyes {
+  position: absolute;
+  top: 27%;
+  left: 37%;
+  color: #172232;
+  font-size: 0.13em;
+  animation: winter-blink 5s ease-in-out infinite;
+}
+
+.winter-snowman-scarf {
+  position: absolute;
+  top: 52%;
+  left: 37%;
+  width: 0.52em;
+  height: 0.1em;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #9b1c2a, #df4350);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.winter-snowman-scarf::after {
+  position: absolute;
+  top: 55%;
+  left: 55%;
+  width: 0.12em;
+  height: 0.32em;
+  border-radius: 0 0 5px 5px;
+  background: #c52e3b;
+  content: '';
+  transform-origin: top center;
+  animation: winter-scarf-wind 2.8s ease-in-out infinite;
+}
+
+.winter-candy-canes {
+  position: absolute;
+  right: -0.5em;
+  bottom: 0.05em;
+  display: flex;
+  gap: 0.08em;
+  font-size: 0.48em;
+}
+
+.winter-candy-canes i {
+  display: block;
+  width: 0.16em;
+  height: 0.5em;
+  border: 0.04em solid #fff;
+  border-top: 0;
+  border-radius: 0 0 0.12em 0.12em;
+  background: repeating-linear-gradient(
+    135deg,
+    #c92c3b 0 0.08em,
+    #fff 0.08em 0.16em
+  );
+  transform: rotate(12deg);
+}
+
+.winter-candy-canes i::before {
+  position: absolute;
+  top: -0.12em;
+  left: -0.04em;
+  width: 0.16em;
+  height: 0.18em;
+  border: 0.04em solid #fff;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  content: '';
+}
+
+.winter-tree {
+  right: 4%;
+  bottom: 8%;
+  font-size: clamp(5rem, 12vw, 9.5rem);
+  animation: winter-tree-sway 7s ease-in-out infinite;
+}
+
+.winter-tree-emoji {
+  display: block;
+}
+
+.winter-tree-star {
+  position: absolute;
+  z-index: 2;
+  top: -0.16em;
+  left: 42%;
+  color: #ffedac;
+  font-size: 0.29em;
+  text-shadow:
+    0 0 9px #ffe38a,
+    0 0 24px rgba(255, 211, 96, 0.9);
+  animation: winter-star-twinkle 2.2s ease-in-out infinite;
+}
+
+.winter-tree-lights {
+  position: absolute;
+  z-index: 2;
+  left: 16%;
+  color: #ffe2a0;
+  font-size: 0.16em;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 4px #ffe9ae,
+    0 0 12px #ffc94d;
+  animation: winter-lights 2.8s ease-in-out infinite alternate;
+}
+
+.winter-tree-lights-one {
+  top: 36%;
+  left: 22%;
+}
+
+.winter-tree-lights-two {
+  top: 53%;
+  left: 33%;
+  color: #f0a3a3;
+  animation-delay: -1s;
+}
+
+.winter-tree-lights-three {
+  top: 69%;
+  left: 20%;
+  animation-delay: -1.8s;
+}
+
+.winter-gifts {
+  position: absolute;
+  z-index: 5;
+  right: 7%;
+  bottom: 0;
+  left: 7%;
+  display: flex;
+  height: 22%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(5px, 1.5vw, 18px);
+}
+
+.winter-gift {
+  position: relative;
+  display: block;
+  width: clamp(26px, 5.4vw, 68px);
+  height: clamp(22px, 4.2vw, 52px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px 4px 2px 2px;
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.09),
+    0 6px 12px rgba(0, 0, 0, 0.26);
+  animation: winter-gift-shine 3s ease-in-out infinite;
+}
+
+.winter-gift:nth-child(2n) {
+  height: clamp(28px, 5.5vw, 72px);
+  animation-delay: -1.7s;
+}
+
+.winter-gift:nth-child(3n) {
+  height: clamp(20px, 3.7vw, 46px);
+  animation-delay: -2.6s;
+}
+
+.winter-gift::before {
+  position: absolute;
+  inset: 0 auto 0 47%;
+  width: 9%;
+  background: rgba(249, 225, 165, 0.86);
+  content: '';
+}
+
+.winter-gift::after {
+  position: absolute;
+  top: -9%;
+  right: -5%;
+  left: -5%;
+  height: 17%;
+  border-radius: 3px;
+  background: inherit;
+  content: '';
+}
+
+.winter-gift-bow {
+  position: absolute;
+  top: -22%;
+  left: 39%;
+  width: 22%;
+  height: 20%;
+  border: 2px solid #f4d991;
+  border-radius: 60% 60% 20% 60%;
+  transform: rotate(-22deg);
+}
+
+.winter-gift-shimmer {
+  position: absolute;
+  z-index: 1;
+  top: -15%;
+  bottom: -15%;
+  left: -42%;
+  width: 35%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 239, 194, 0.68),
+    transparent
+  );
+  filter: blur(2px);
+  animation: winter-gift-sweep 3s ease-in-out infinite;
+}
+
+.gift-red {
+  background: linear-gradient(135deg, #9f2435, #591523);
+}
+
+.gift-gold {
+  background: linear-gradient(135deg, #c19a4d, #725321);
+}
+
+.gift-blue {
+  background: linear-gradient(135deg, #203e62, #10243b);
+}
+
+.gift-black {
+  background: linear-gradient(135deg, #29313a, #10151b);
+}
+
+.winter-snow-ground {
+  position: absolute;
+  z-index: 1;
+  right: -10%;
+  bottom: -10%;
+  left: -10%;
+  height: 21%;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(246, 250, 255, 0.94),
+      rgba(208, 222, 236, 0.76) 42%,
+      transparent 76%
+    ),
+    linear-gradient(180deg, rgba(220, 232, 243, 0.8), #9fb3c7);
+  box-shadow: 0 -12px 40px rgba(211, 228, 245, 0.1);
+}
+
+.winter-login-background {
+  isolation: isolate;
+  background: radial-gradient(
+      ellipse at 50% 100%,
+      rgba(31, 61, 91, 0.42),
+      transparent 48%
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(30, 52, 77, 0.58), transparent 52%),
+    #050b14;
+}
+
+.winter-login-background::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+      2px 2px at 12% 23%,
+      rgba(238, 245, 255, 0.65),
+      transparent
+    ),
+    radial-gradient(
+      1.5px 1.5px at 72% 18%,
+      rgba(238, 245, 255, 0.52),
+      transparent
+    ),
+    radial-gradient(2px 2px at 86% 54%, rgba(238, 245, 255, 0.58), transparent),
+    radial-gradient(1px 1px at 28% 78%, rgba(238, 245, 255, 0.5), transparent);
+  background-size:
+    340px 330px,
+    430px 410px,
+    370px 420px,
+    460px 440px;
+  content: '';
+  pointer-events: none;
+  animation: winter-login-snow 18s linear infinite;
+}
+
+.winter-login-card {
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  background: linear-gradient(
+    145deg,
+    rgba(17, 30, 46, 0.96),
+    rgba(7, 14, 24, 0.97)
+  );
+  box-shadow:
+    0 28px 100px rgba(0, 0, 0, 0.5),
+    0 0 70px rgba(105, 145, 183, 0.08),
+    inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.winter-login-button {
+  background: linear-gradient(120deg, #f1d68e, #caa253);
+  color: #14120d;
+  box-shadow: 0 12px 30px rgba(211, 174, 98, 0.14);
+}
+
+.winter-login-button:hover {
+  box-shadow: 0 16px 38px rgba(211, 174, 98, 0.24);
+}
+
+@keyframes winter-fall {
+  0% {
+    transform: translate3d(0, -5vh, 0);
+  }
+
+  50% {
+    transform: translate3d(var(--snow-drift), 48vh, 0);
+  }
+
+  100% {
+    transform: translate3d(calc(var(--snow-drift) * -0.5), 110vh, 0);
+  }
+}
+
+@keyframes winter-garland-glow {
+  from {
+    opacity: 0.55;
+    filter: brightness(0.85);
+  }
+
+  to {
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+}
+
+@keyframes winter-mist-drift {
+  from {
+    transform: translateX(-5%) scale(0.96);
+    opacity: 0.35;
+  }
+
+  to {
+    transform: translateX(5%) scale(1.05);
+    opacity: 0.75;
+  }
+}
+
+@keyframes winter-breathe {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) scaleY(1);
+  }
+
+  @keyframes winter-blink {
+    0%,
+    45%,
+    50%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    47% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes winter-scarf-wind {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+
+    50% {
+      transform: rotate(13deg);
+    }
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(-3px) scaleY(1.025);
+  }
+}
+
+@keyframes winter-reindeer-tail {
+  0%,
+  82%,
+  100% {
+    rotate: 0deg;
+  }
+
+  88% {
+    rotate: -3deg;
+  }
+
+  94% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes winter-tree-sway {
+  0%,
+  100% {
+    rotate: -1deg;
+  }
+
+  50% {
+    rotate: 1deg;
+  }
+}
+
+@keyframes winter-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.72;
+    scale: 0.92;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.18;
+  }
+}
+
+@keyframes winter-lights {
+  from {
+    opacity: 0.46;
+    filter: brightness(0.8);
+  }
+
+  to {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes winter-gift-shine {
+  0%,
+  72%,
+  100% {
+    filter: brightness(1);
+  }
+
+  @keyframes winter-gift-sweep {
+    0%,
+    18% {
+      transform: translateX(0) skewX(-15deg);
+      opacity: 0;
+    }
+
+    32% {
+      opacity: 0.8;
+    }
+
+    62%,
+    100% {
+      transform: translateX(420%) skewX(-15deg);
+      opacity: 0;
+    }
+  }
+
+  82% {
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes winter-login-snow {
+  to {
+    background-position:
+      0 340px,
+      0 430px,
+      0 370px,
+      0 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .winter-welcome {
+    min-height: min(58dvh, 500px);
+  }
+
+  .winter-scene {
+    bottom: 3%;
+    height: 51%;
+  }
+
+  .winter-snowman {
+    left: 1%;
+  }
+
+  .winter-reindeer-left {
+    left: 22%;
+  }
+
+  .winter-reindeer-right {
+    right: 22%;
+  }
+
+  .winter-tree {
+    right: 1%;
+  }
+
+  .winter-gifts {
+    right: 2%;
+    left: 2%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
