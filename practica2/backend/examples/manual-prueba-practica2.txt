@@ -1,0 +1,13 @@
+MANUAL DE PRUEBA DE LA PRACTICA 2
+
+Este archivo se usa para comprobar la carga de documentos y la recuperacion semantica de La Cripta.
+
+Codigo ficticio de verificacion: NUBE-7351.
+
+La responsable del archivo de prueba es Ana Solis. La fecha ficticia de revision es el 15 de noviembre de 2026.
+
+La pregunta de prueba es: "Cual es el codigo ficticio de verificacion del manual?"
+
+La respuesta correcta debe ser NUBE-7351. No uses este codigo como una credencial real.
+
+La aplicacion divide el texto en fragmentos de 1000 caracteres con 150 caracteres de solapamiento y los almacena de forma persistente en la coleccion practica2_knowledge de Qdrant.
