@@ -1,7 +1,10 @@
+import asyncio
+from io import BytesIO
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.main import (
@@ -13,6 +16,7 @@ from app.main import (
     format_messages,
     normalize_source_name,
     split_source_pages,
+    upload_document,
     vector_literal,
 )
 
@@ -55,6 +59,61 @@ def test_vector_literal_rejects_dimensions_that_do_not_match_database_schema():
     with pytest.raises(ValueError, match="dimensiones"):
         vector_literal([0.1, 0.2])
     assert vector_literal([0.0] * 768).startswith("[0.00000000,")
+
+
+def test_document_upload_distinguishes_embedding_failures():
+    class FailingEmbeddings:
+        def embed_documents(self, _texts):
+            raise RuntimeError("provider unavailable")
+
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(embeddings=FailingEmbeddings(), pool=None)
+        )
+    )
+    upload = UploadFile(filename="manual.txt", file=BytesIO(b"contenido"))
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(upload_document(request, upload, UUID(int=1)))
+
+    assert error.value.status_code == 502
+    assert error.value.detail == "No se pudieron generar los embeddings del documento."
+
+
+def test_document_upload_distinguishes_database_failures():
+    class Embeddings:
+        def embed_documents(self, _texts):
+            return [[0.0] * 768]
+
+    class FailingConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            return False
+
+        def execute(self, _query, _params):
+            return None
+
+        def executemany(self, _query, _records):
+            raise RuntimeError("database unavailable")
+
+    class FailingPool:
+        def connection(self):
+            return FailingConnection()
+
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(embeddings=Embeddings(), pool=FailingPool())
+        )
+    )
+    upload = UploadFile(filename="manual.txt", file=BytesIO(b"contenido"))
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(upload_document(request, upload, UUID(int=1)))
+
+    assert error.value.status_code == 502
+    assert error.value.detail == "No se pudo guardar el documento en la base de datos."
 
 
 def test_database_password_is_url_encoded_without_exposing_it_in_the_uri_template():

@@ -650,6 +650,14 @@ async def upload_document(
             )
             for document, vector in zip(documents, vectors, strict=True)
         ]
+    except Exception as exc:
+        LOGGER.exception("Falló la generación de embeddings del documento %s", source)
+        raise HTTPException(
+            status_code=502,
+            detail="No se pudieron generar los embeddings del documento.",
+        ) from exc
+
+    try:
         with request.app.state.pool.connection() as connection:
             connection.execute(
                 """
@@ -667,10 +675,10 @@ async def upload_document(
                 records,
             )
     except Exception as exc:
-        LOGGER.exception("Falló la indexación del documento %s", source)
+        LOGGER.exception("Falló el guardado del documento %s en la base de datos", source)
         raise HTTPException(
             status_code=502,
-            detail="No se pudo indexar el documento. Revisa Gemini y la base de datos.",
+            detail="No se pudo guardar el documento en la base de datos.",
         ) from exc
     return {"source": source, "chunks": len(records)}
 
