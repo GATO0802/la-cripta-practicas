@@ -63,10 +63,10 @@ Las claves privadas nunca se envían al navegador.
    Comprueba que la extensión `vector` quedó disponible en `extensions`.
 3. En **Project Settings → API** copia la Project URL y la clave publicable
    (`anon` legacy key si tu proyecto todavía usa las claves antiguas).
-4. En **Project Settings → Database** copia la URI de **Session pooler**
-   (no la de Transaction pooler). Sustituye la contraseña del ejemplo por la del
-   proyecto y conserva `sslmode=require`. Si la contraseña tiene símbolos especiales,
-   usa su codificación URL dentro de la URI.
+4. En **Connect → Session pooler → URI**, copia la URI completa a `DATABASE_URL`.
+   Conserva sin cambios el marcador de contraseña que muestra Supabase
+   (`[YOUR-PASSWORD]` o `[YOUR-DATABASE-PASSWORD]`). La contraseña va aparte en
+   `DATABASE_PASSWORD`; el backend codifica automáticamente sus símbolos para la URI.
 5. En **Authentication → URL Configuration**, añade `http://localhost:5173/**` a los
    redirect URLs de desarrollo. Después del despliegue, añade también la URL
    `https://<tu-servicio>.onrender.com/**` y selecciona esa URL como Site URL.
@@ -90,12 +90,15 @@ Completa los valores directamente en tu archivo local, no en el ejemplo:
 |---|---|
 | `SUPABASE_URL` | Project URL del proyecto Supabase |
 | `SUPABASE_ANON_KEY` | Clave publicable/anon; nunca la `service_role` |
-| `DATABASE_URL` | URI de PostgreSQL Session pooler con contraseña y SSL |
+| `DATABASE_URL` | URI de PostgreSQL Session pooler, conservando `[YOUR-PASSWORD]` |
+| `DATABASE_PASSWORD` | Contraseña de PostgreSQL, entre comillas en `.env`; el servidor codifica sus símbolos al conectar |
 | `GOOGLE_API_KEY` | Clave de Google AI Studio |
 | `GEMINI_MODEL` | `gemini-3.8-flash` |
 
-`backend/.env` está excluido de Git. No uses la clave `service_role` de Supabase en
-la aplicación ni publiques la clave de Gemini.
+`backend/.env` está excluido de Git. Si la contraseña tiene comillas dobles, escápalas
+como `\"` dentro del valor entre comillas; escribe una barra invertida literal como
+`\\`. No uses la clave `service_role` de Supabase en la aplicación ni publiques la
+clave de Gemini.
 
 ### 3. Instalar y arrancar en Windows
 
@@ -169,8 +172,10 @@ un único dominio.
 3. En Render, usa **New → Blueprint** y conecta el repositorio. Render detectará
    `practica3/render.yaml`.
 4. En la configuración del servicio, agrega los valores privados para
-   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL` y `GOOGLE_API_KEY`.
-   Mantén `GEMINI_MODEL=gemini-3.8-flash`.
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL`, `DATABASE_PASSWORD` y
+   `GOOGLE_API_KEY`. En `DATABASE_URL`, conserva el marcador de contraseña copiado
+   desde Supabase; pon la contraseña sin codificar en `DATABASE_PASSWORD`. Mantén
+   `GEMINI_MODEL=gemini-3.8-flash`.
 5. Espera al despliegue y verifica `/api/health` en el dominio `onrender.com`.
    La primera inicialización configura PostgresSaver; para este proceso Render usa
    la URI de Session pooler.

@@ -14,6 +14,8 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
       - key: GOOGLE_API_KEY
         sync: false
       - key: GEMINI_MODEL

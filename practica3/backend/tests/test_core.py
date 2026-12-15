@@ -6,6 +6,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.main import (
     SYSTEM_PROMPT,
+    build_database_url,
     create_agent_tools,
     extract_bearer_token,
     extract_source_pages,
@@ -54,6 +55,16 @@ def test_vector_literal_rejects_dimensions_that_do_not_match_database_schema():
     with pytest.raises(ValueError, match="dimensiones"):
         vector_literal([0.1, 0.2])
     assert vector_literal([0.0] * 768).startswith("[0.00000000,")
+
+
+def test_database_password_is_url_encoded_without_exposing_it_in_the_uri_template():
+    password = "p@ss:/#%word"
+    expected = "postgresql://user:p%40ss%3A%2F%23%25word@db.example.test/postgres"
+    for placeholder in ("[YOUR-PASSWORD]", "[YOUR-DATABASE-PASSWORD]"):
+        template = f"postgresql://user:{placeholder}@db.example.test/postgres"
+        assert build_database_url(template, password) == expected
+        with pytest.raises(RuntimeError, match="DATABASE_PASSWORD"):
+            build_database_url(template, None)
 
 
 def test_history_excludes_tool_messages_and_empty_assistant_tool_calls():

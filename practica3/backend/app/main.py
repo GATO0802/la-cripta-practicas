@@ -7,6 +7,7 @@ import logging
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
 import httpx
@@ -80,13 +81,38 @@ class Settings:
             raise RuntimeError(
                 "Faltan variables de entorno requeridas: " + ", ".join(missing)
             )
+        database_url = build_database_url(
+            required["DATABASE_URL"],
+            os.getenv("DATABASE_PASSWORD"),
+        )
         return cls(
             supabase_url=required["SUPABASE_URL"].rstrip("/"),
             supabase_anon_key=required["SUPABASE_ANON_KEY"],
-            database_url=required["DATABASE_URL"],
+            database_url=database_url,
             google_api_key=required["GOOGLE_API_KEY"],
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         )
+
+
+def build_database_url(connection_uri: str, password: str | None) -> str:
+    placeholders = ("[YOUR-PASSWORD]", "[YOUR-DATABASE-PASSWORD]")
+    placeholder = next(
+        (candidate for candidate in placeholders if candidate in connection_uri),
+        None,
+    )
+    if placeholder is None:
+        if password:
+            raise RuntimeError(
+                "Deja el marcador de contraseña de Supabase en DATABASE_URL y "
+                "guarda la contraseña por separado en DATABASE_PASSWORD."
+            )
+        return connection_uri
+    if not password:
+        raise RuntimeError(
+            "La URI de DATABASE_URL todavía tiene el marcador de contraseña. "
+            "Guarda la contraseña de Supabase en DATABASE_PASSWORD."
+        )
+    return connection_uri.replace(placeholder, quote(password, safe=""), 1)
 
 
 class ChatRequest(BaseModel):
@@ -650,12 +676,12 @@ async def upload_document(
 
 
 FRONTEND_DIST = Path(
-    os.getenv(
-        "FRONTEND_DIST",
-        str(Path(__file__).resolve().parents[2] / "frontend" / "dist"),
-    )
+    os.getenv("FRONTEND_DIST")
+    or Path(__file__).resolve().parents[2] / "frontend" / "dist"
 )
-if FRONTEND_DIST.is_dir():
+if (FRONTEND_DIST / "index.html").is_file() and (
+    FRONTEND_DIST / "assets"
+).is_dir():
     app.mount(
         "/assets",
         StaticFiles(directory=FRONTEND_DIST / "assets"),
