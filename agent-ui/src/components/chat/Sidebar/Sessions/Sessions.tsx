@@ -53,35 +53,12 @@ const Sessions = () => {
     isSessionsLoading
   } = useStore()
 
-  const [isScrolling, setIsScrolling] = useState(false)
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null
   )
 
   const { getSessions, getSession } = useSessionLoader()
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null)
   const sessionLoadedDuringStreamRef = useRef<string | null>(null)
-
-  const handleScroll = () => {
-    setIsScrolling(true)
-
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current)
-    }
-
-    scrollTimeoutRef.current = setTimeout(() => {
-      setIsScrolling(false)
-    }, 1500)
-  }
-
-  // Cleanup the scroll timeout when component unmounts
-  useEffect(() => {
-    return () => {
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current)
-      }
-    }
-  }, [])
 
   useEffect(() => {
     if (hydrated && sessionId && selectedEndpoint && (agentId || teamId)) {
@@ -167,9 +144,9 @@ const Sessions = () => {
 
   if (isSessionsLoading || isEndpointLoading) {
     return (
-      <div className="flex min-h-0 w-full flex-1 flex-col">
+      <div className="flex w-full shrink-0 flex-col">
         <div className="mb-2 text-xs font-medium uppercase">Sessions</div>
-        <div className="mt-4 min-h-0 w-full flex-1 overflow-y-auto">
+        <div className="mt-4 w-full">
           <SkeletonList skeletonCount={5} />
         </div>
       </div>
@@ -177,18 +154,9 @@ const Sessions = () => {
   }
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
+    <div className="flex w-full shrink-0 flex-col">
       <div className="mb-2 w-full text-xs font-medium uppercase">Sessions</div>
-      <div
-        className={`min-h-0 flex-1 overflow-y-auto font-geist transition-all duration-300 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar]:transition-opacity [&::-webkit-scrollbar]:duration-300 ${
-          isScrolling
-            ? '[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-background [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:opacity-0'
-            : '[&::-webkit-scrollbar]:opacity-100'
-        }`}
-        onScroll={handleScroll}
-        onMouseOver={() => setIsScrolling(true)}
-        onMouseLeave={handleScroll}
-      >
+      <div className="w-full font-geist">
         {!isEndpointActive ||
         (!isSessionsLoading &&
           (!sessionsData || sessionsData?.length === 0)) ? (

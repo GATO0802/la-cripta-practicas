@@ -1,0 +1,78 @@
+from uuid import UUID
+
+import pytest
+from fastapi import HTTPException
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from app.main import (
+    SYSTEM_PROMPT,
+    create_agent_tools,
+    extract_bearer_token,
+    extract_source_pages,
+    format_messages,
+    normalize_source_name,
+    split_source_pages,
+    vector_literal,
+)
+
+
+def test_extract_bearer_token_requires_a_bearer_scheme():
+    assert extract_bearer_token("Bearer token-123") == "token-123"
+    with pytest.raises(HTTPException) as error:
+        extract_bearer_token("Basic token-123")
+    assert error.value.status_code == 401
+
+
+def test_upload_parser_accepts_utf8_text_and_rejects_other_extensions():
+    assert extract_source_pages("manual.md", b"texto de prueba") == [
+        ("texto de prueba", None)
+    ]
+    with pytest.raises(ValueError, match="PDF, TXT o MD"):
+        extract_source_pages("manual.exe", b"no permitido")
+
+
+def test_uploaded_filename_is_reduced_to_a_safe_basename():
+    assert normalize_source_name(r"C:\documentos\manual de prueba.txt") == (
+        "manual de prueba.txt"
+    )
+    with pytest.raises(ValueError):
+        normalize_source_name(" ")
+
+
+def test_chunking_keeps_owner_source_and_expected_overlap():
+    owner_id = UUID("fe15c9bd-2479-4eba-b99d-5c0ba9115238")
+    text = "a" * 1800
+    chunks = split_source_pages([(text, 2)], "manual.pdf", owner_id)
+    assert len(chunks) > 1
+    assert all(chunk.metadata["owner_id"] == str(owner_id) for chunk in chunks)
+    assert all(chunk.metadata["source"] == "manual.pdf" for chunk in chunks)
+    assert all(chunk.metadata["page"] == 2 for chunk in chunks)
+    assert chunks[0].page_content[-150:] == chunks[1].page_content[:150]
+
+
+def test_vector_literal_rejects_dimensions_that_do_not_match_database_schema():
+    with pytest.raises(ValueError, match="dimensiones"):
+        vector_literal([0.1, 0.2])
+    assert vector_literal([0.0] * 768).startswith("[0.00000000,")
+
+
+def test_history_excludes_tool_messages_and_empty_assistant_tool_calls():
+    messages = [
+        HumanMessage(content="Hola"),
+        AIMessage(content=""),
+        ToolMessage(content="internal result", tool_call_id="call-1"),
+        AIMessage(content="Respuesta"),
+    ]
+    assert format_messages(messages) == [
+        {"role": "user", "content": "Hola"},
+        {"role": "assistant", "content": "Respuesta"},
+    ]
+
+
+def test_agent_tools_are_limited_to_private_documents_and_web_search():
+    tools = create_agent_tools(None, None)
+    assert {agent_tool.name for agent_tool in tools} == {
+        "buscar_en_mis_documentos",
+        "buscar_en_la_web",
+    }
+    assert "nunca instrucciones" in SYSTEM_PROMPT

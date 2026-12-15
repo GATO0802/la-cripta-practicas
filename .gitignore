@@ -28,5 +28,10 @@ backend/tmp/
 **/.tsupgrader/runtime-validation/*-result.json
 
 # Personal assignment files
+INFORME_PRACTICA_1.md
 INFORME_PRACTICA_2.md
+capturas-practica1/
 capturas-practica2/
+!practica2/INFORME_PRACTICA_2.md
+!practica2/INFORME_PRACTICA_2.pdf
+!practica2/capturas/

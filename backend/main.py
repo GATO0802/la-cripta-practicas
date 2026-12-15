@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from agno.agent import Agent
@@ -122,28 +123,32 @@ writing_agent = create_agent(
     ],
 )
 
-agent_os = AgentOS(
-    agents=[agent, research_agent, document_agent, writing_agent],
-    db=db,
-    mcp=True,
-)
-app = agent_os.get_app()
-app.add_middleware(
+base_app = FastAPI()
+base_app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(create_knowledge_router(knowledge))
-app.include_router(
+base_app.include_router(create_knowledge_router(knowledge))
+base_app.include_router(
     create_whatsapp_router(
         assistant=agent,
         database_path=DATA_DIR / "whatsapp_messages.db",
         config=WhatsAppConfig.from_env(),
     )
 )
-configure_telegram(app, agent)
+configure_telegram(base_app, agent)
+
+agent_os = AgentOS(
+    agents=[agent, research_agent, document_agent, writing_agent],
+    db=db,
+    mcp=True,
+    base_app=base_app,
+    on_route_conflict="preserve_base_app",
+)
+app = agent_os.get_app()
 
 if __name__ == "__main__":
     agent_os.serve(app="main:app", host="localhost", port=7777, reload=True)

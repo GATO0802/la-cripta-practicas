@@ -265,7 +265,7 @@ const Sidebar = ({
         />
       </motion.button>
       <motion.div
-        className="flex h-full min-h-0 w-[15.5rem] flex-col gap-5"
+        className="winter-sidebar-scroll flex h-full min-h-0 w-[15.5rem] flex-col gap-5 overflow-y-scroll overscroll-contain"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -20 : 0 }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
@@ -279,12 +279,16 @@ const Sidebar = ({
         />
         {isMounted && (
           <>
-            <Endpoint />
-            <AuthToken hasEnvToken={hasEnvToken} envToken={envToken} />
+            <div className="shrink-0">
+              <Endpoint />
+            </div>
+            <div className="shrink-0">
+              <AuthToken hasEnvToken={hasEnvToken} envToken={envToken} />
+            </div>
             {isEndpointActive && (
               <>
                 <motion.div
-                  className="flex w-full flex-col items-start gap-2"
+                  className="flex w-full shrink-0 flex-col items-start gap-2"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.5, ease: 'easeInOut' }}
