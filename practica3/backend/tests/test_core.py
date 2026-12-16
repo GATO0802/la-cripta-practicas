@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from io import BytesIO
 from types import SimpleNamespace
 from uuid import UUID
@@ -80,7 +81,7 @@ def test_document_upload_distinguishes_embedding_failures():
     assert error.value.detail == "No se pudieron generar los embeddings del documento."
 
 
-def test_document_upload_distinguishes_database_failures():
+def test_document_upload_distinguishes_database_failures(caplog):
     class Embeddings:
         def embed_documents(self, _texts):
             return [[0.0] * 768]
@@ -109,11 +110,13 @@ def test_document_upload_distinguishes_database_failures():
     )
     upload = UploadFile(filename="manual.txt", file=BytesIO(b"contenido"))
 
-    with pytest.raises(HTTPException) as error:
-        asyncio.run(upload_document(request, upload, UUID(int=1)))
+    with caplog.at_level(logging.ERROR, "practica3"):
+        with pytest.raises(HTTPException) as error:
+            asyncio.run(upload_document(request, upload, UUID(int=1)))
 
     assert error.value.status_code == 502
     assert error.value.detail == "No se pudo guardar el documento en la base de datos."
+    assert "database unavailable" in caplog.text
 
 
 def test_database_password_is_url_encoded_without_exposing_it_in_the_uri_template():

@@ -675,7 +675,11 @@ async def upload_document(
                 records,
             )
     except Exception as exc:
-        LOGGER.exception("Falló el guardado del documento %s en la base de datos", source)
+        LOGGER.exception(
+            "Falló el guardado del documento %s en la base de datos: %s",
+            source,
+            exc,
+        )
         raise HTTPException(
             status_code=502,
             detail="No se pudo guardar el documento en la base de datos.",
