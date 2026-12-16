@@ -530,6 +530,40 @@ def create_conversation(
     return {"conversation": row}
 
 
+@app.delete("/api/conversations/{conversation_id}")
+def delete_conversation(
+    conversation_id: UUID,
+    request: Request,
+    owner_id: UUID = Depends(require_user),
+):
+    with request.app.state.pool.connection() as connection:
+        conversation = connection.execute(
+            """
+            SELECT id FROM p3.conversations
+            WHERE id = %s AND owner_id = %s
+            FOR UPDATE
+            """,
+            (conversation_id, owner_id),
+        ).fetchone()
+        if conversation is None:
+            raise HTTPException(status_code=404, detail="No se encontró la conversación.")
+
+        thread_id = str(conversation_id)
+        for table in ("checkpoints", "checkpoint_blobs", "checkpoint_writes"):
+            connection.execute(
+                f"DELETE FROM public.{table} WHERE thread_id = %s",
+                (thread_id,),
+            )
+        connection.execute(
+            """
+            DELETE FROM p3.conversations
+            WHERE id = %s AND owner_id = %s
+            """,
+            (conversation_id, owner_id),
+        )
+    return {"deleted": True}
+
+
 @app.get("/api/conversations/{conversation_id}/messages")
 def get_messages(
     conversation_id: UUID,

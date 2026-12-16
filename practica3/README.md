@@ -33,7 +33,7 @@ Las claves privadas nunca se envían al navegador.
 ## Funcionalidades
 
 - Registro, confirmación de correo, inicio y cierre de sesión con Supabase Auth.
-- Conversaciones privadas: crear, ver historial, abrirlas y continuar su memoria.
+- Conversaciones privadas: crear, ver historial, abrirlas, continuar su memoria y eliminarlas con confirmación.
 - Memoria persistente `PostgresSaver` con un `thread_id` aleatorio por conversación.
 - Carga de documentos PDF, TXT y Markdown, máximo 10 MiB y 100 000 caracteres.
 - Fragmentación recursiva de 900 caracteres y solapamiento de 150 caracteres.
@@ -133,7 +133,8 @@ redirige a FastAPI en el puerto 8000. La API y su OpenAPI están en
 4. Pregunta por un dato público reciente y comprueba que la respuesta web incluya sus
    URL de origen.
 5. Crea otra conversación, cierra sesión y vuelve a entrar; abre la conversación
-   anterior y continúa el diálogo.
+   anterior y continúa el diálogo. Comprueba también que puedes eliminar una
+   conversación desde el historial y que deja de aparecer en la lista.
 6. Registra una segunda cuenta distinta; debe ver su historial vacío y no recuperar
    el documento que subió la primera cuenta. Esta comprobación entre dos usuarios es
    importante antes de entregar.

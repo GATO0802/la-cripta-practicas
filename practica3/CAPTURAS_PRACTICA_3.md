@@ -17,6 +17,7 @@ No inventes respuestas ni edites los resultados para aparentar que una prueba pa
 | `09-aislamiento-usuarios.png` | Demostrar que el segundo usuario no recupera el documento del primer usuario. |
 | `10-aplicacion-publicada.png` | URL `onrender.com` abierta y aplicación funcionando. No mostrar variables privadas del panel Render. |
 | `11-diagrama-arquitectura.png` | Diagrama que está en `README.md`; puede capturarse desde GitHub o editor Markdown. |
+| `12-eliminar-conversacion.png` | Confirmación de borrado y lista del historial actualizada después de eliminar la conversación. |
 
 Si un resultado no ocurre, guarda el error aparte y no lo presentes como evidencia
 de éxito. La captura de RAG y las capturas del despliegue deben hacerse contra la

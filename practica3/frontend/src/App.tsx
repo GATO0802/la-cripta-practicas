@@ -136,6 +136,7 @@ function App({ supabase }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -231,6 +232,35 @@ function App({ supabase }: Props) {
     }
   }
 
+  async function deleteConversation(conversation: Conversation) {
+    if (deletingId) return;
+    if (!window.confirm(`¿Eliminar “${conversation.title}”? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    setNotice("");
+    setDeletingId(conversation.id);
+    try {
+      await apiRequest<{ deleted: boolean }>(
+        `/conversations/${conversation.id}`,
+        { method: "DELETE" },
+      );
+      setConversations((current) =>
+        current.filter((item) => item.id !== conversation.id),
+      );
+      if (activeId === conversation.id) {
+        setActiveId(null);
+        setMessages([]);
+      }
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : "No se pudo eliminar la conversación.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = draft.trim();
@@ -312,18 +342,35 @@ function App({ supabase }: Props) {
         </button>
         <div className="history-heading">HISTORIAL</div>
         <nav className="conversation-list" aria-label="Conversaciones anteriores">
-          {conversations.map((conversation) => (
-            <button
-              aria-current={activeId === conversation.id ? "page" : undefined}
-              className={`conversation-link ${activeId === conversation.id ? "active" : ""}`}
-              key={conversation.id}
-              onClick={() => selectConversation(conversation.id)}
-              type="button"
-            >
-              <span className="conversation-icon" aria-hidden="true">◷</span>
-              <span className="conversation-title">{conversation.title}</span>
-            </button>
-          ))}
+          {conversations.map((conversation) => {
+            const isActive = activeId === conversation.id;
+            return (
+              <div
+                className={`conversation-item ${isActive ? "active" : ""}`}
+                key={conversation.id}
+              >
+                <button
+                  aria-current={isActive ? "page" : undefined}
+                  className="conversation-link"
+                  onClick={() => selectConversation(conversation.id)}
+                  type="button"
+                >
+                  <span className="conversation-icon" aria-hidden="true">◷</span>
+                  <span className="conversation-title">{conversation.title}</span>
+                </button>
+                <button
+                  aria-label={`Eliminar conversación: ${conversation.title}`}
+                  className="conversation-delete"
+                  disabled={Boolean(deletingId) || (busy && isActive)}
+                  onClick={() => void deleteConversation(conversation)}
+                  title="Eliminar conversación"
+                  type="button"
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
           {conversations.length === 0 && (
             <p className="empty-history">Tus conversaciones aparecerán aquí.</p>
           )}

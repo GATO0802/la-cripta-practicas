@@ -12,6 +12,7 @@ from app.main import (
     SYSTEM_PROMPT,
     build_database_url,
     create_agent_tools,
+    delete_conversation,
     extract_bearer_token,
     extract_source_pages,
     format_messages,
@@ -137,6 +138,72 @@ def test_database_password_is_url_encoded_without_exposing_it_in_the_uri_templat
         assert build_database_url(template, password) == expected
         with pytest.raises(RuntimeError, match="DATABASE_PASSWORD"):
             build_database_url(template, None)
+
+
+def test_delete_conversation_removes_only_the_owned_thread_and_its_checkpoints():
+    owner_id = UUID(int=1)
+    conversation_id = UUID(int=2)
+    statements = []
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            return False
+
+        def execute(self, query, params):
+            statements.append((query, params))
+            if query.lstrip().startswith("SELECT"):
+                return SimpleNamespace(fetchone=lambda: {"id": conversation_id})
+            return SimpleNamespace()
+
+    class Pool:
+        def connection(self):
+            return Connection()
+
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(pool=Pool())))
+
+    result = delete_conversation(conversation_id, request, owner_id)
+
+    assert result == {"deleted": True}
+    assert statements[0][1] == (conversation_id, owner_id)
+    assert [statement.split("FROM public.", 1)[1].split()[0] for statement, _ in statements[1:4]] == [
+        "checkpoints",
+        "checkpoint_blobs",
+        "checkpoint_writes",
+    ]
+    assert all(params == (str(conversation_id),) for _, params in statements[1:4])
+    assert statements[4][1] == (conversation_id, owner_id)
+
+
+def test_delete_conversation_rejects_another_users_conversation():
+    statements = []
+    owner_id = UUID(int=1)
+    conversation_id = UUID(int=2)
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            return False
+
+        def execute(self, query, params):
+            statements.append(query)
+            return SimpleNamespace(fetchone=lambda: None)
+
+    class Pool:
+        def connection(self):
+            return Connection()
+
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(pool=Pool())))
+
+    with pytest.raises(HTTPException) as error:
+        delete_conversation(conversation_id, request, owner_id)
+
+    assert error.value.status_code == 404
+    assert len(statements) == 1
 
 
 def test_history_excludes_tool_messages_and_empty_assistant_tool_calls():

@@ -287,8 +287,20 @@ button:disabled {
   gap: 3px;
 }
 
+.conversation-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-radius: 8px;
+}
+
+.conversation-item.active {
+  background: #eef4f1;
+}
+
 .conversation-link {
   display: flex;
+  flex: 1;
   min-width: 0;
   align-items: center;
   gap: 9px;
@@ -305,6 +317,26 @@ button:disabled {
 .conversation-link.active {
   background: #eef4f1;
   color: #1b6459;
+}
+
+.conversation-delete {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #8d9996;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.conversation-delete:hover:not(:disabled) {
+  background: #f9e9e7;
+  color: #a33b32;
 }
 
 .conversation-icon {
