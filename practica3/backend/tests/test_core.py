@@ -96,6 +96,16 @@ def test_document_upload_distinguishes_database_failures(caplog):
         def execute(self, _query, _params):
             return None
 
+        def cursor(self):
+            return FailingCursor()
+
+    class FailingCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            return False
+
         def executemany(self, _query, _records):
             raise RuntimeError("database unavailable")
 

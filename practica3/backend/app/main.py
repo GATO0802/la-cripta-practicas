@@ -666,14 +666,15 @@ async def upload_document(
                 """,
                 (owner_id, source),
             )
-            connection.executemany(
-                f"""
-                INSERT INTO p3.knowledge_chunks
-                    (id, owner_id, content, source, page, embedding)
-                VALUES (%s, %s, %s, %s, %s, %s::{VECTOR_SCHEMA}.vector)
-                """,
-                records,
-            )
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    f"""
+                    INSERT INTO p3.knowledge_chunks
+                        (id, owner_id, content, source, page, embedding)
+                    VALUES (%s, %s, %s, %s, %s, %s::{VECTOR_SCHEMA}.vector)
+                    """,
+                    records,
+                )
     except Exception as exc:
         LOGGER.exception(
             "Falló el guardado del documento %s en la base de datos: %s",
