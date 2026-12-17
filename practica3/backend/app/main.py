@@ -7,7 +7,7 @@ import logging
 import os
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from uuid import UUID, uuid4
 
 import httpx
@@ -485,7 +485,13 @@ def create_agent_tools(pool: ConnectionPool, embeddings: GoogleGenerativeAIEmbed
         if not cleaned_query:
             raise ValueError("Escribe una consulta para buscar en la web.")
         try:
-            results = list(DDGS().text(cleaned_query, max_results=5))
+            results = list(
+                DDGS(timeout=10).text(
+                    cleaned_query,
+                    max_results=5,
+                    backend="bing,brave,duckduckgo,google",
+                )
+            )
         except DDGSException:
             LOGGER.warning(
                 "La búsqueda web no está disponible temporalmente.",
@@ -498,6 +504,17 @@ def create_agent_tools(pool: ConnectionPool, embeddings: GoogleGenerativeAIEmbed
             )
         if not results:
             return "La búsqueda web no devolvió resultados."
+        verified_results = []
+        for result in results:
+            href = result.get("href")
+            if not isinstance(href, str):
+                continue
+            parsed_url = urlsplit(href)
+            if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
+                verified_results.append(result)
+        results = verified_results
+        if not results:
+            return "La búsqueda web no devolvió enlaces verificables."
         return "\n\n".join(
             f"[{index}] {result.get('title', 'Resultado')}\n"
             f"URL: {result.get('href', '')}\n"

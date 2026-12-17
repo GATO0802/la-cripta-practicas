@@ -304,8 +304,12 @@ def test_agent_tools_are_limited_to_private_documents_and_web_search():
 
 def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
     class FailedSearch:
-        def text(self, _query, max_results):
+        def __init__(self, timeout):
+            assert timeout == 10
+
+        def text(self, _query, max_results, backend):
             assert max_results == 5
+            assert backend == "bing,brave,duckduckgo,google"
             raise DDGSException("search timed out")
 
     monkeypatch.setattr("app.main.DDGS", FailedSearch)
@@ -317,3 +321,35 @@ def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
     assert "no está disponible temporalmente" in result
     assert "No inventes resultados ni enlaces" in result
     assert "search timed out" in caplog.text
+
+
+def test_web_search_returns_results_from_configured_backends(monkeypatch):
+    class SuccessfulSearch:
+        def __init__(self, timeout):
+            assert timeout == 10
+
+        def text(self, query, max_results, backend):
+            assert query == "Cerebras"
+            assert max_results == 5
+            assert backend == "bing,brave,duckduckgo,google"
+            return [
+                {
+                    "title": "Enlace de redirección",
+                    "href": "/go/v1/redirect",
+                    "body": "No se debe mostrar como fuente",
+                },
+                {
+                    "title": "Cerebras",
+                    "href": "https://example.com/cerebras",
+                    "body": "Información pública",
+                }
+            ]
+
+    monkeypatch.setattr("app.main.DDGS", SuccessfulSearch)
+    web_search = create_agent_tools(None, None)[1]
+
+    result = web_search.invoke({"query": " Cerebras "})
+
+    assert "https://example.com/cerebras" in result
+    assert "Información pública" in result
+    assert "/go/v1/redirect" not in result
