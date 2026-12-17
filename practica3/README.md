@@ -214,7 +214,10 @@ enlace al video corto. Usa una cuenta de demostración distinta a tu cuenta pers
 
 ## Entregables que se completan después de desplegar
 
-- URL de producción: **pendiente de configurar Supabase y desplegar en Render**.
-- Usuario de demostración: **crearlo en Supabase y entregarlo en privado a la docente**.
-- Video de máximo 3 minutos: **grabar después de comprobar el sitio publicado**.
-- Informe PDF con arquitectura, pasos, capturas de las pruebas, límites y conclusiones.
+- URL pública configurada en Render: https://la-cripta-practica3.onrender.com
+  Comprueba que responda antes de entregar; el plan gratuito puede tardar en arrancar.
+- Usuario de demostración: créalo en Supabase y entrégalo en privado a la docente.
+- Video de máximo 3 minutos: pendiente de grabar desde la aplicación publicada;
+  el [guion de grabación](./GUION_VIDEO_PRACTICA_3.md) tiene la secuencia sugerida.
+- Informe PDF preparado en [informe-practica3.pdf](./informe-practica3.pdf), con
+  arquitectura, decisiones, instalación, límites y las 12 capturas de evidencia.
