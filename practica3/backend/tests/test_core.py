@@ -4,6 +4,7 @@ from io import BytesIO
 from types import SimpleNamespace
 from uuid import UUID
 
+import httpx
 import pytest
 from ddgs.exceptions import DDGSException
 from fastapi import HTTPException, UploadFile
@@ -303,6 +304,11 @@ def test_agent_tools_are_limited_to_private_documents_and_web_search():
 
 
 def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
+    def failing_tavily(*_args, **_kwargs):
+        raise httpx.TimeoutException("search timed out")
+
+    monkeypatch.setattr("app.main.httpx.post", failing_tavily)
+
     class FailedSearch:
         def __init__(self, timeout):
             assert timeout == 6
@@ -323,8 +329,53 @@ def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
     assert "search timed out" in caplog.text
 
 
+def test_web_search_uses_keyless_tavily_and_returns_sources(monkeypatch):
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "results": [
+                    {
+                        "title": "Cerebras",
+                        "url": "https://example.com/cerebras",
+                        "content": "Información pública",
+                    }
+                ]
+            }
+
+    def fake_post(url, *, headers, json, timeout):
+        assert url == "https://api.tavily.com/search"
+        assert headers == {"X-Tavily-Access-Mode": "keyless"}
+        assert json == {
+            "query": "Cerebras",
+            "max_results": 5,
+            "search_depth": "fast",
+        }
+        assert timeout == 10
+        return Response()
+
+    def unexpected_fallback(**_kwargs):
+        pytest.fail("DDGS should not be used when Tavily returns results")
+
+    monkeypatch.setattr("app.main.httpx.post", fake_post)
+    monkeypatch.setattr("app.main.DDGS", unexpected_fallback)
+    web_search = create_agent_tools(None, None)[1]
+
+    result = web_search.invoke({"query": " Cerebras "})
+
+    assert "https://example.com/cerebras" in result
+    assert "Información pública" in result
+
+
 def test_web_search_returns_results_from_configured_backends(monkeypatch):
     called_backends = []
+
+    def failing_tavily(*_args, **_kwargs):
+        raise httpx.TimeoutException("search timed out")
+
+    monkeypatch.setattr("app.main.httpx.post", failing_tavily)
 
     class SuccessfulSearch:
         def __init__(self, timeout):

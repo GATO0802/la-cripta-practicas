@@ -485,29 +485,62 @@ def create_agent_tools(pool: ConnectionPool, embeddings: GoogleGenerativeAIEmbed
         if not cleaned_query:
             raise ValueError("Escribe una consulta para buscar en la web.")
         results = []
-        for backend in ("bing", "duckduckgo"):
-            try:
-                backend_results = DDGS(timeout=6).text(
-                    cleaned_query,
-                    max_results=5,
-                    backend=backend,
-                )
-            except DDGSException:
-                LOGGER.info(
-                    "El motor de búsqueda %s falló.", backend, exc_info=True
-                )
-                continue
-            verified_results = []
-            for result in backend_results:
-                href = result.get("href")
-                if not isinstance(href, str):
+        try:
+            response = httpx.post(
+                "https://api.tavily.com/search",
+                headers={"X-Tavily-Access-Mode": "keyless"},
+                json={
+                    "query": cleaned_query,
+                    "max_results": 5,
+                    "search_depth": "fast",
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, dict):
+                raise ValueError("Tavily devolvió una respuesta no válida.")
+            tavily_results = payload.get("results", [])
+            if not isinstance(tavily_results, list):
+                raise ValueError("Tavily devolvió resultados no válidos.")
+            results = [
+                {
+                    "title": item.get("title", "Resultado"),
+                    "href": item.get("url", ""),
+                    "body": item.get("content", ""),
+                }
+                for item in tavily_results
+                if isinstance(item, dict)
+            ]
+        except (httpx.HTTPError, ValueError):
+            LOGGER.warning(
+                "La búsqueda Tavily falló; se intentarán motores de respaldo.",
+                exc_info=True,
+            )
+        if not results:
+            for backend in ("bing", "duckduckgo"):
+                try:
+                    backend_results = DDGS(timeout=6).text(
+                        cleaned_query,
+                        max_results=5,
+                        backend=backend,
+                    )
+                except DDGSException:
+                    LOGGER.info(
+                        "El motor de búsqueda %s falló.", backend, exc_info=True
+                    )
                     continue
-                parsed_url = urlsplit(href)
-                if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
-                    verified_results.append(result)
-            if verified_results:
-                results = verified_results
-                break
+                verified_results = []
+                for result in backend_results:
+                    href = result.get("href")
+                    if not isinstance(href, str):
+                        continue
+                    parsed_url = urlsplit(href)
+                    if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
+                        verified_results.append(result)
+                if verified_results:
+                    results = verified_results
+                    break
         if not results:
             LOGGER.warning("Ningún motor de búsqueda devolvió enlaces verificables.")
             return (

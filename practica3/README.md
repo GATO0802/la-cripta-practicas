@@ -18,7 +18,7 @@ flowchart LR
     API --> AG[LangChain create_agent]
     AG --> CEREBRAS[Cerebras gpt-oss-120b]
     AG -->|herramienta RAG, owner_id del JWT| VEC[(pgvector privado)]
-    AG --> WEB[Metabúsqueda web DDGS]
+    AG --> WEB[Tavily Search + DDGS respaldo]
     UI -->|PDF / TXT / MD| API
     API -->|embeddings| EMB[gemini-embedding-001]
     EMB --> VEC
@@ -43,8 +43,8 @@ Las claves privadas nunca se envían al navegador.
 - Embeddings `gemini-embedding-001` de 768 dimensiones en la extensión PostgreSQL pgvector.
 - La herramienta `buscar_en_mis_documentos` devuelve pasajes con nombre de archivo y
   número de página cuando existe. La herramienta web devuelve enlaces de origen.
-- La búsqueda web prueba Bing y, si falla o no devuelve enlaces directos, intenta
-  DuckDuckGo como respaldo.
+- La búsqueda web usa Tavily en modo gratuito sin clave como motor principal y prueba
+  Bing y DuckDuckGo si Tavily no responde.
 - La búsqueda vectorial muestra solo los cuatro fragmentos más cercanos y descarta
   similitudes coseno menores que 0,35 (distancia pgvector superior a 0,65) para
   reducir respuestas basadas en pasajes irrelevantes.
@@ -200,9 +200,9 @@ enlace al video corto. Usa una cuenta de demostración distinta a tu cuenta pers
 
 - Cerebras, Gemini y sus cuotas de embeddings dependen de disponibilidad y límites
   del proveedor.
-- La búsqueda web requiere Internet y sus resultados pueden cambiar o ser incompletos.
-  Si los motores temporalmente no responden, el agente informa que no pudo verificar
-  los datos recientes en vez de interrumpir la conversación.
+- La búsqueda web requiere Internet. Tavily keyless es gratuito y no requiere cuenta,
+  pero está sujeto a límites; si no responde, se prueban Bing y DuckDuckGo. Si ninguno
+  devuelve enlaces directos, el agente informa que no pudo verificar los datos recientes.
 - RAG solo recupera texto extraíble; los PDF escaneados requieren OCR (no incluido).
 - Los chunks de 900/150 caracteres son una decisión inicial razonable para apuntes
   breves; pueden perder contexto en tablas o documentos muy largos.
