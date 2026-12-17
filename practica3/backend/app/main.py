@@ -311,6 +311,36 @@ def incomplete_tool_call_removals(
     ]
 
 
+def conversation_recovery_removals(
+    messages: list[BaseMessage],
+) -> list[RemoveMessage]:
+    removals = incomplete_tool_call_removals(messages)
+    removed_ids = {message.id for message in removals}
+    remaining = [message for message in messages if message.id not in removed_ids]
+
+    for message in reversed(remaining):
+        if message.type != "human":
+            break
+        if not message.id:
+            raise RuntimeError("No se puede reparar un mensaje sin ID.")
+        removals.append(RemoveMessage(id=message.id))
+    return removals
+
+
+def repair_conversation_history(agent: Any, config: dict[str, Any]) -> list[BaseMessage]:
+    snapshot = agent.get_state(config)
+    messages = snapshot.values.get("messages", [])
+    removals = conversation_recovery_removals(messages)
+    if removals:
+        LOGGER.warning(
+            "Eliminando mensajes sin respuesta de una conversación."
+        )
+        agent.update_state(config, {"messages": removals})
+        snapshot = agent.get_state(config)
+        messages = snapshot.values.get("messages", [])
+    return messages
+
+
 def invoke_agent_message(
     agent: Any,
     config: dict[str, Any],
@@ -318,20 +348,29 @@ def invoke_agent_message(
 ) -> Any:
     snapshot = agent.get_state(config)
     previous_messages = snapshot.values.get("messages", [])
-    removals = incomplete_tool_call_removals(previous_messages)
+    removals = conversation_recovery_removals(previous_messages)
     if removals:
         LOGGER.warning(
-            "Reparando llamadas de herramientas incompletas en una conversación."
+            "Reparando el historial incompleto de una conversación."
         )
-    return agent.invoke(
-        {
-            "messages": [
-                *removals,
-                {"role": "user", "content": message},
-            ]
-        },
-        config,
-    )
+    try:
+        return agent.invoke(
+            {
+                "messages": [
+                    *removals,
+                    {"role": "user", "content": message},
+                ]
+            },
+            config,
+        )
+    except Exception:
+        try:
+            repair_conversation_history(agent, config)
+        except Exception:
+            LOGGER.exception(
+                "No se pudo limpiar el turno fallido del historial."
+            )
+        raise
 
 
 def get_conversation(pool: ConnectionPool, conversation_id: UUID, owner_id: UUID):
@@ -711,8 +750,8 @@ def get_messages(
             "user_id": str(owner_id),
         }
     }
-    snapshot = request.app.state.agent.get_state(config)
-    return {"messages": format_messages(snapshot.values.get("messages", []))}
+    messages = repair_conversation_history(request.app.state.agent, config)
+    return {"messages": format_messages(messages)}
 
 
 @app.post("/api/conversations/{conversation_id}/messages")
@@ -756,6 +795,7 @@ async def send_message(
         None,
     )
     if not answer:
+        repair_conversation_history(request.app.state.agent, config)
         raise HTTPException(
             status_code=502,
             detail="El agente terminó sin producir una respuesta de texto.",

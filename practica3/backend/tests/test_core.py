@@ -22,6 +22,7 @@ from app.main import (
     format_messages,
     invoke_agent_message,
     normalize_source_name,
+    repair_conversation_history,
     split_source_pages,
     upload_document,
     vector_literal,
@@ -292,6 +293,75 @@ def test_agent_repairs_incomplete_tool_calls_before_resuming_a_conversation():
         "answer",
     ]
     assert agent.messages[-1].content == "Pregunta nueva"
+
+
+def test_conversation_repair_removes_only_unanswered_trailing_user_messages():
+    messages = [
+        HumanMessage(content="Pregunta respondida", id="human-1"),
+        AIMessage(content="Respuesta", id="answer-1"),
+        HumanMessage(content="No respondió", id="failed-1"),
+        HumanMessage(content="Reintento fallido", id="failed-2"),
+    ]
+
+    class Agent:
+        def __init__(self):
+            self.messages = messages
+
+        def get_state(self, _config):
+            return SimpleNamespace(values={"messages": self.messages})
+
+        def update_state(self, _config, state):
+            self.messages = add_messages(self.messages, state["messages"])
+
+    agent = Agent()
+    repaired = repair_conversation_history(agent, {})
+
+    assert [message.id for message in repaired] == ["human-1", "answer-1"]
+    assert [message.id for message in agent.messages] == ["human-1", "answer-1"]
+
+
+def test_failed_agent_turn_does_not_leave_user_or_tool_messages_in_history():
+    messages = [
+        HumanMessage(content="Pregunta anterior", id="human-1"),
+        AIMessage(content="Respuesta anterior", id="answer-1"),
+    ]
+
+    class Agent:
+        def __init__(self):
+            self.messages = messages
+
+        def get_state(self, _config):
+            return SimpleNamespace(values={"messages": self.messages})
+
+        def invoke(self, state, _config):
+            self.messages = add_messages(
+                self.messages,
+                [
+                    HumanMessage(content=state["messages"][-1]["content"], id="new-user"),
+                    AIMessage(
+                        content="",
+                        tool_calls=[
+                            {
+                                "name": "buscar_en_la_web",
+                                "args": {},
+                                "id": "unanswered-call",
+                            }
+                        ],
+                        id="failed-tool-call",
+                    ),
+                ],
+            )
+            raise RuntimeError("model unavailable")
+
+        def update_state(self, _config, state):
+            self.messages = add_messages(self.messages, state["messages"])
+
+    agent = Agent()
+
+    with pytest.raises(RuntimeError, match="model unavailable"):
+        invoke_agent_message(agent, {}, "Nueva pregunta")
+
+    assert [message.id for message in agent.messages] == ["human-1", "answer-1"]
 
 
 def test_agent_tools_are_limited_to_private_documents_and_web_search():
