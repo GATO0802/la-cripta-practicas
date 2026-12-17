@@ -305,17 +305,17 @@ def test_agent_tools_are_limited_to_private_documents_and_web_search():
 def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
     class FailedSearch:
         def __init__(self, timeout):
-            assert timeout == 10
+            assert timeout == 6
 
         def text(self, _query, max_results, backend):
             assert max_results == 5
-            assert backend == "bing,brave,duckduckgo,google"
+            assert backend in {"bing", "duckduckgo"}
             raise DDGSException("search timed out")
 
     monkeypatch.setattr("app.main.DDGS", FailedSearch)
     web_search = create_agent_tools(None, None)[1]
 
-    with caplog.at_level(logging.WARNING, "practica3"):
+    with caplog.at_level(logging.INFO, "practica3"):
         result = web_search.invoke({"query": "noticias recientes"})
 
     assert "no está disponible temporalmente" in result
@@ -324,20 +324,25 @@ def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
 
 
 def test_web_search_returns_results_from_configured_backends(monkeypatch):
+    called_backends = []
+
     class SuccessfulSearch:
         def __init__(self, timeout):
-            assert timeout == 10
+            assert timeout == 6
 
         def text(self, query, max_results, backend):
             assert query == "Cerebras"
             assert max_results == 5
-            assert backend == "bing,brave,duckduckgo,google"
+            called_backends.append(backend)
+            if backend == "bing":
+                return [
+                    {
+                        "title": "Enlace de redirección",
+                        "href": "/go/v1/redirect",
+                        "body": "No se debe mostrar como fuente",
+                    }
+                ]
             return [
-                {
-                    "title": "Enlace de redirección",
-                    "href": "/go/v1/redirect",
-                    "body": "No se debe mostrar como fuente",
-                },
                 {
                     "title": "Cerebras",
                     "href": "https://example.com/cerebras",
@@ -353,3 +358,4 @@ def test_web_search_returns_results_from_configured_backends(monkeypatch):
     assert "https://example.com/cerebras" in result
     assert "Información pública" in result
     assert "/go/v1/redirect" not in result
+    assert called_backends == ["bing", "duckduckgo"]

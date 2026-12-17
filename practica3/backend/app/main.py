@@ -484,37 +484,37 @@ def create_agent_tools(pool: ConnectionPool, embeddings: GoogleGenerativeAIEmbed
         cleaned_query = query.strip()[:250]
         if not cleaned_query:
             raise ValueError("Escribe una consulta para buscar en la web.")
-        try:
-            results = list(
-                DDGS(timeout=10).text(
+        results = []
+        for backend in ("bing", "duckduckgo"):
+            try:
+                backend_results = DDGS(timeout=6).text(
                     cleaned_query,
                     max_results=5,
-                    backend="bing,brave,duckduckgo,google",
+                    backend=backend,
                 )
-            )
-        except DDGSException:
-            LOGGER.warning(
-                "La búsqueda web no está disponible temporalmente.",
-                exc_info=True,
-            )
+            except DDGSException:
+                LOGGER.info(
+                    "El motor de búsqueda %s falló.", backend, exc_info=True
+                )
+                continue
+            verified_results = []
+            for result in backend_results:
+                href = result.get("href")
+                if not isinstance(href, str):
+                    continue
+                parsed_url = urlsplit(href)
+                if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
+                    verified_results.append(result)
+            if verified_results:
+                results = verified_results
+                break
+        if not results:
+            LOGGER.warning("Ningún motor de búsqueda devolvió enlaces verificables.")
             return (
                 "La búsqueda web no está disponible temporalmente. No inventes "
                 "resultados ni enlaces; informa al usuario que no pudiste verificar "
                 "datos recientes."
             )
-        if not results:
-            return "La búsqueda web no devolvió resultados."
-        verified_results = []
-        for result in results:
-            href = result.get("href")
-            if not isinstance(href, str):
-                continue
-            parsed_url = urlsplit(href)
-            if parsed_url.scheme in {"http", "https"} and parsed_url.netloc:
-                verified_results.append(result)
-        results = verified_results
-        if not results:
-            return "La búsqueda web no devolvió enlaces verificables."
         return "\n\n".join(
             f"[{index}] {result.get('title', 'Resultado')}\n"
             f"URL: {result.get('href', '')}\n"

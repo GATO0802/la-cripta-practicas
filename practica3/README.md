@@ -43,8 +43,8 @@ Las claves privadas nunca se envían al navegador.
 - Embeddings `gemini-embedding-001` de 768 dimensiones en la extensión PostgreSQL pgvector.
 - La herramienta `buscar_en_mis_documentos` devuelve pasajes con nombre de archivo y
   número de página cuando existe. La herramienta web devuelve enlaces de origen.
-- La búsqueda web prueba en paralelo Bing, Brave, DuckDuckGo y Google, para reducir
-  fallos por tiempo de espera de un único motor.
+- La búsqueda web prueba Bing y, si falla o no devuelve enlaces directos, intenta
+  DuckDuckGo como respaldo.
 - La búsqueda vectorial muestra solo los cuatro fragmentos más cercanos y descarta
   similitudes coseno menores que 0,35 (distancia pgvector superior a 0,65) para
   reducir respuestas basadas en pasajes irrelevantes.
