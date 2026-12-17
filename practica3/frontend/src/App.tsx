@@ -398,7 +398,7 @@ function App({ supabase }: Props) {
             <span className="status-dot" />
             <span>Asistente de estudio</span>
           </div>
-          <span className="model-badge">LangChain · Gemini</span>
+          <span className="model-badge">Cerebras · Gemini RAG</span>
         </header>
 
         <section className="conversation-body" aria-live="polite">

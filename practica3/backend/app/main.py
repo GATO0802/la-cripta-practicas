@@ -21,7 +21,8 @@ from langchain.tools import tool
 from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage
 from langchain_core.runnables import RunnableConfig
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_cerebras import ChatCerebras
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg import sql
@@ -66,7 +67,8 @@ class Settings:
     supabase_anon_key: str
     database_url: str
     google_api_key: str
-    gemini_model: str
+    cerebras_api_key: str
+    cerebras_model: str
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -75,6 +77,7 @@ class Settings:
             "SUPABASE_ANON_KEY": os.getenv("SUPABASE_ANON_KEY"),
             "DATABASE_URL": os.getenv("DATABASE_URL"),
             "GOOGLE_API_KEY": os.getenv("GOOGLE_API_KEY"),
+            "CEREBRAS_API_KEY": os.getenv("CEREBRAS_API_KEY"),
         }
         missing = [name for name, value in required.items() if not value]
         if missing:
@@ -90,7 +93,8 @@ class Settings:
             supabase_anon_key=required["SUPABASE_ANON_KEY"],
             database_url=database_url,
             google_api_key=required["GOOGLE_API_KEY"],
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            cerebras_api_key=required["CEREBRAS_API_KEY"],
+            cerebras_model=os.getenv("CEREBRAS_MODEL", "gpt-oss-120b"),
         )
 
 
@@ -447,9 +451,9 @@ async def lifespan(app: FastAPI):
             google_api_key=settings.google_api_key,
             output_dimensionality=EMBEDDING_DIMENSIONS,
         )
-        model = ChatGoogleGenerativeAI(
-            model=settings.gemini_model,
-            google_api_key=settings.google_api_key,
+        model = ChatCerebras(
+            model=settings.cerebras_model,
+            api_key=settings.cerebras_api_key,
             temperature=0.2,
         )
         agent = create_agent(

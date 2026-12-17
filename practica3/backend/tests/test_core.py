@@ -10,6 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.main import (
     SYSTEM_PROMPT,
+    Settings,
     build_database_url,
     create_agent_tools,
     delete_conversation,
@@ -21,6 +22,36 @@ from app.main import (
     upload_document,
     vector_literal,
 )
+
+
+def test_settings_use_cerebras_for_chat_and_keep_google_key_for_embeddings(
+    monkeypatch,
+):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon-test-key")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:password@localhost/db")
+    monkeypatch.setenv("GOOGLE_API_KEY", "google-test-key")
+    monkeypatch.setenv("CEREBRAS_API_KEY", "cerebras-test-key")
+    monkeypatch.delenv("CEREBRAS_MODEL", raising=False)
+    monkeypatch.delenv("DATABASE_PASSWORD", raising=False)
+
+    settings = Settings.from_environment()
+
+    assert settings.google_api_key == "google-test-key"
+    assert settings.cerebras_api_key == "cerebras-test-key"
+    assert settings.cerebras_model == "gpt-oss-120b"
+
+
+def test_settings_require_cerebras_api_key(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon-test-key")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:password@localhost/db")
+    monkeypatch.setenv("GOOGLE_API_KEY", "google-test-key")
+    monkeypatch.delenv("CEREBRAS_API_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_PASSWORD", raising=False)
+
+    with pytest.raises(RuntimeError, match="CEREBRAS_API_KEY"):
+        Settings.from_environment()
 
 
 def test_extract_bearer_token_requires_a_bearer_scheme():

@@ -1,7 +1,8 @@
 # La Cripta — Práctica 3
 
-Agente académico con LangChain `create_agent`, Gemini, RAG privado con pgvector,
-búsqueda web, Supabase Auth, sesiones persistentes con PostgreSQLSaver e interfaz React.
+Agente académico con LangChain `create_agent`, Cerebras, Gemini para embeddings,
+RAG privado con pgvector, búsqueda web, Supabase Auth, sesiones persistentes con
+PostgreSQLSaver e interfaz React.
 Este proyecto no modifica las prácticas 1 y 2.
 
 ## Arquitectura
@@ -15,7 +16,7 @@ flowchart LR
     API -->|verifica propietario de conversación| DB[(Supabase PostgreSQL)]
     API -->|thread_id por conversación| CP[PostgresSaver]
     API --> AG[LangChain create_agent]
-    AG --> GEM[Gemini Flash]
+    AG --> CEREBRAS[Cerebras gpt-oss-120b]
     AG -->|herramienta RAG, owner_id del JWT| VEC[(pgvector privado)]
     AG --> WEB[Búsqueda DuckDuckGo]
     UI -->|PDF / TXT / MD| API
@@ -52,8 +53,9 @@ Las claves privadas nunca se envían al navegador.
 
 - Windows, Python 3.12, Node.js 20 o posterior.
 - Una cuenta de Google AI Studio con Gemini API habilitada.
+- Una cuenta de Cerebras Cloud con una API key.
 - Un proyecto Supabase gratuito con Auth y PostgreSQL.
-- Internet para Gemini, Supabase y la búsqueda web.
+- Internet para Cerebras, Gemini, Supabase y la búsqueda web.
 
 ### 1. Configurar Supabase
 
@@ -92,13 +94,14 @@ Completa los valores directamente en tu archivo local, no en el ejemplo:
 | `SUPABASE_ANON_KEY` | Clave publicable/anon; nunca la `service_role` |
 | `DATABASE_URL` | URI de PostgreSQL Session pooler, conservando `[YOUR-PASSWORD]` |
 | `DATABASE_PASSWORD` | Contraseña de PostgreSQL, entre comillas en `.env`; el servidor codifica sus símbolos al conectar |
-| `GOOGLE_API_KEY` | Clave de Google AI Studio |
-| `GEMINI_MODEL` | `gemini-3.8-flash` |
+| `GOOGLE_API_KEY` | Clave de Google AI Studio para los embeddings de documentos |
+| `CEREBRAS_API_KEY` | Clave de Cerebras Cloud para el modelo de chat |
+| `CEREBRAS_MODEL` | `gpt-oss-120b` |
 
 `backend/.env` está excluido de Git. Si la contraseña tiene comillas dobles, escápalas
 como `\"` dentro del valor entre comillas; escribe una barra invertida literal como
-`\\`. No uses la clave `service_role` de Supabase en la aplicación ni publiques la
-clave de Gemini.
+`\\`. No uses la clave `service_role` de Supabase en la aplicación ni publiques las claves
+de Google o Cerebras.
 
 ### 3. Instalar y arrancar en Windows
 
@@ -156,7 +159,7 @@ npm run build --prefix frontend
 
 Las pruebas unitarias no llaman servicios de terceros. La prueba real de RAG, Auth,
 memoria PostgreSQL y separación de usuarios requiere las credenciales de un proyecto
-Supabase y Gemini configuradas localmente.
+Supabase y las claves de Google y Cerebras configuradas localmente.
 
 ## Despliegue público requerido
 
@@ -173,10 +176,11 @@ un único dominio.
 3. En Render, usa **New → Blueprint** y conecta el repositorio. Render detectará
    `practica3/render.yaml`.
 4. En la configuración del servicio, agrega los valores privados para
-   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL`, `DATABASE_PASSWORD` y
-   `GOOGLE_API_KEY`. En `DATABASE_URL`, conserva el marcador de contraseña copiado
-   desde Supabase; pon la contraseña sin codificar en `DATABASE_PASSWORD`. Mantén
-   `GEMINI_MODEL=gemini-3.8-flash`.
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL`, `DATABASE_PASSWORD`,
+   `GOOGLE_API_KEY` y `CEREBRAS_API_KEY`. Google se usa para los embeddings de
+   documentos y Cerebras para las respuestas del chat. En `DATABASE_URL`, conserva
+   el marcador de contraseña copiado desde Supabase; pon la contraseña sin
+   codificar en `DATABASE_PASSWORD`. Mantén `CEREBRAS_MODEL=gpt-oss-120b`.
 5. Espera al despliegue y verifica `/api/health` en el dominio `onrender.com`.
    La primera inicialización configura PostgresSaver; para este proceso Render usa
    la URI de Session pooler.
@@ -192,7 +196,8 @@ enlace al video corto. Usa una cuenta de demostración distinta a tu cuenta pers
 
 ## Límites que deben comprobarse e informarse
 
-- Gemini y embeddings dependen de cuota, disponibilidad y latencia del proveedor.
+- Cerebras, Gemini y sus cuotas de embeddings dependen de disponibilidad y límites
+  del proveedor.
 - La búsqueda web requiere Internet y sus resultados pueden cambiar o ser incompletos.
 - RAG solo recupera texto extraíble; los PDF escaneados requieren OCR (no incluido).
 - Los chunks de 900/150 caracteres son una decisión inicial razonable para apuntes
