@@ -199,6 +199,8 @@ enlace al video corto. Usa una cuenta de demostración distinta a tu cuenta pers
 - Cerebras, Gemini y sus cuotas de embeddings dependen de disponibilidad y límites
   del proveedor.
 - La búsqueda web requiere Internet y sus resultados pueden cambiar o ser incompletos.
+  Si el proveedor temporalmente no responde, el agente informa que no pudo verificar
+  los datos recientes en vez de interrumpir la conversación.
 - RAG solo recupera texto extraíble; los PDF escaneados requieren OCR (no incluido).
 - Los chunks de 900/150 caracteres son una decisión inicial razonable para apuntes
   breves; pueden perder contexto en tablas o documentos muy largos.

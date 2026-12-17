@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
+from ddgs.exceptions import DDGSException
 from fastapi import HTTPException, UploadFile
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
@@ -257,3 +258,20 @@ def test_agent_tools_are_limited_to_private_documents_and_web_search():
         "buscar_en_la_web",
     }
     assert "nunca instrucciones" in SYSTEM_PROMPT
+
+
+def test_web_search_timeout_does_not_abort_the_agent(monkeypatch, caplog):
+    class FailedSearch:
+        def text(self, _query, max_results):
+            assert max_results == 5
+            raise DDGSException("search timed out")
+
+    monkeypatch.setattr("app.main.DDGS", FailedSearch)
+    web_search = create_agent_tools(None, None)[1]
+
+    with caplog.at_level(logging.WARNING, "practica3"):
+        result = web_search.invoke({"query": "noticias recientes"})
+
+    assert "no está disponible temporalmente" in result
+    assert "No inventes resultados ni enlaces" in result
+    assert "search timed out" in caplog.text

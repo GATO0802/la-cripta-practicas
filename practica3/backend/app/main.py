@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 import httpx
 from ddgs import DDGS
+from ddgs.exceptions import DDGSException
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
@@ -415,7 +416,18 @@ def create_agent_tools(pool: ConnectionPool, embeddings: GoogleGenerativeAIEmbed
         cleaned_query = query.strip()[:250]
         if not cleaned_query:
             raise ValueError("Escribe una consulta para buscar en la web.")
-        results = list(DDGS().text(cleaned_query, max_results=5))
+        try:
+            results = list(DDGS().text(cleaned_query, max_results=5))
+        except DDGSException:
+            LOGGER.warning(
+                "La búsqueda web no está disponible temporalmente.",
+                exc_info=True,
+            )
+            return (
+                "La búsqueda web no está disponible temporalmente. No inventes "
+                "resultados ni enlaces; informa al usuario que no pudiste verificar "
+                "datos recientes."
+            )
         if not results:
             return "La búsqueda web no devolvió resultados."
         return "\n\n".join(
