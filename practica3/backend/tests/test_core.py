@@ -8,6 +8,7 @@ import pytest
 from ddgs.exceptions import DDGSException
 from fastapi import HTTPException, UploadFile
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langgraph.graph.message import add_messages
 
 from app.main import (
     SYSTEM_PROMPT,
@@ -18,6 +19,7 @@ from app.main import (
     extract_bearer_token,
     extract_source_pages,
     format_messages,
+    invoke_agent_message,
     normalize_source_name,
     split_source_pages,
     upload_document,
@@ -249,6 +251,46 @@ def test_history_excludes_tool_messages_and_empty_assistant_tool_calls():
         {"role": "user", "content": "Hola"},
         {"role": "assistant", "content": "Respuesta"},
     ]
+
+
+def test_agent_repairs_incomplete_tool_calls_before_resuming_a_conversation():
+    messages = [
+        HumanMessage(content="Pregunta anterior", id="human-1"),
+        AIMessage(
+            content="",
+            tool_calls=[{"name": "buscar_en_la_web", "args": {}, "id": "missing"}],
+            id="orphaned-call",
+        ),
+        AIMessage(
+            content="",
+            tool_calls=[{"name": "buscar_en_mis_documentos", "args": {}, "id": "done"}],
+            id="completed-call",
+        ),
+        ToolMessage(content="resultado", tool_call_id="done", id="tool-result"),
+        AIMessage(content="Respuesta anterior", id="answer"),
+    ]
+
+    class Agent:
+        def __init__(self):
+            self.messages = messages
+
+        def get_state(self, _config):
+            return SimpleNamespace(values={"messages": self.messages})
+
+        def invoke(self, state, _config):
+            self.messages = add_messages(self.messages, state["messages"])
+            return {"messages": self.messages}
+
+    agent = Agent()
+    invoke_agent_message(agent, {}, "Pregunta nueva")
+
+    assert [message.id for message in agent.messages[:4]] == [
+        "human-1",
+        "completed-call",
+        "tool-result",
+        "answer",
+    ]
+    assert agent.messages[-1].content == "Pregunta nueva"
 
 
 def test_agent_tools_are_limited_to_private_documents_and_web_search():

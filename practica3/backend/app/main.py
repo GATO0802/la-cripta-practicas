@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.documents import Document
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, RemoveMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_cerebras import ChatCerebras
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -264,6 +264,74 @@ def format_messages(messages: list[BaseMessage]) -> list[dict[str, str]]:
                 }
             )
     return formatted
+
+
+def incomplete_tool_call_removals(
+    messages: list[BaseMessage],
+) -> list[RemoveMessage]:
+    completed_call_ids = {
+        message.tool_call_id
+        for message in messages
+        if isinstance(message, ToolMessage)
+    }
+    removal_ids = set()
+    incomplete_call_ids = set()
+
+    for message in messages:
+        if not isinstance(message, AIMessage) or not message.tool_calls:
+            continue
+        call_ids = [call.get("id") for call in message.tool_calls]
+        incomplete = any(
+            call_id is None or call_id not in completed_call_ids
+            for call_id in call_ids
+        )
+        if incomplete:
+            if not message.id:
+                raise RuntimeError(
+                    "No se puede reparar una llamada de herramienta sin ID."
+                )
+            removal_ids.add(message.id)
+            incomplete_call_ids.update(call_id for call_id in call_ids if call_id)
+
+    for message in messages:
+        if (
+            isinstance(message, ToolMessage)
+            and message.tool_call_id in incomplete_call_ids
+        ):
+            if not message.id:
+                raise RuntimeError(
+                    "No se puede reparar una respuesta de herramienta sin ID."
+                )
+            removal_ids.add(message.id)
+
+    return [
+        RemoveMessage(id=message.id)
+        for message in messages
+        if message.id in removal_ids
+    ]
+
+
+def invoke_agent_message(
+    agent: Any,
+    config: dict[str, Any],
+    message: str,
+) -> Any:
+    snapshot = agent.get_state(config)
+    previous_messages = snapshot.values.get("messages", [])
+    removals = incomplete_tool_call_removals(previous_messages)
+    if removals:
+        LOGGER.warning(
+            "Reparando llamadas de herramientas incompletas en una conversación."
+        )
+    return agent.invoke(
+        {
+            "messages": [
+                *removals,
+                {"role": "user", "content": message},
+            ]
+        },
+        config,
+    )
 
 
 def get_conversation(pool: ConnectionPool, conversation_id: UUID, owner_id: UUID):
@@ -616,9 +684,10 @@ async def send_message(
     }
     try:
         result = await run_in_threadpool(
-            request.app.state.agent.invoke,
-            {"messages": [{"role": "user", "content": message}]},
+            invoke_agent_message,
+            request.app.state.agent,
             config,
+            message,
         )
     except Exception as exc:
         LOGGER.exception("Falló la ejecución del agente para una conversación")
