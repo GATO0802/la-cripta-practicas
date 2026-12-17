@@ -4408,3 +4408,54 @@ trailer
 startxref
 640498
 %%EOF
+55 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 56 0 R >> /XObject << /Logo 57 0 R >> >> /Contents 54 0 R /Annots [58 0 R 59 0 R 60 0 R] >>
+endobj
+54 0 obj
+<< /Length 1325 >>
+stream
+q 160 0 0 53 217 740 cm /Logo Do Q
+BT /F2 12 Tf 0.08 0.22 0.30 rg 1 0 0 1 169 700 Tm (Facultad Ciencias de la Vida y Tecnologías) Tj ET
+BT /F2 11 Tf 0.08 0.22 0.30 rg 1 0 0 1 278 662 Tm (Carrera) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 241 645 Tm (Ingeniería de Software) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 275 628 Tm (4to Nivel) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 267 611 Tm (Paralelo - b) Tj ET
+BT /F2 11 Tf 0.08 0.22 0.30 rg 1 0 0 1 286 558 Tm (Tema) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 211 540 Tm (PRÁCTICA #3 - AGENTE CON LANGCHAIN) Tj ET
+BT /F2 11 Tf 0.08 0.22 0.30 rg 1 0 0 1 283 490 Tm (Autor) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 231 472 Tm (Macías Palma Jesús Jacinto) Tj ET
+BT /F2 11 Tf 0.08 0.22 0.30 rg 1 0 0 1 278 420 Tm (DOCENTE) Tj ET
+BT /F1 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 218 402 Tm (Ing. Israel Gómez Calderón, Mg.) Tj ET
+BT /F2 11 Tf 0.08 0.22 0.30 rg 1 0 0 1 278 348 Tm (Período) Tj ET
+BT /F2 10 Tf 0.08 0.22 0.30 rg 1 0 0 1 282 330 Tm (2026-2) Tj ET
+BT /F1 9 Tf 0.08 0.22 0.30 rg 1 0 0 1 197 278 Tm (Aplicacion: la-cripta-practica3.onrender.com) Tj ET
+BT /F1 8 Tf 0.08 0.22 0.30 rg 1 0 0 1 191 258 Tm (Repositorio: github.com/GATO0802/la-cripta-practicas) Tj ET
+BT /F2 9 Tf 0.08 0.22 0.30 rg 1 0 0 1 208 238 Tm (Video \(SharePoint\): PRACTICA-3_IA_VIDEO) Tj ET
+
+endstream
+endobj
+58 0 obj
+<< /Type /Annot /Subtype /Link /Rect [170 269 425 285] /Border [0 0 0] /A << /S /URI /URI (https://la-cripta-practica3.onrender.com) >> >>
+endobj
+59 0 obj
+<< /Type /Annot /Subtype /Link /Rect [145 249 450 265] /Border [0 0 0] /A << /S /URI /URI (https://github.com/GATO0802/la-cripta-practicas) >> >>
+endobj
+60 0 obj
+<< /Type /Annot /Subtype /Link /Rect [180 229 415 245] /Border [0 0 0] /A << /S /URI /URI (https://uleam-my.sharepoint.com/:f:/r/personal/e1351381817_live_uleam_edu_ec/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fe1351381817%5Flive%5Fuleam%5Fedu%5Fec%2FDocuments%2FPRACTICA%2D3%5FIA%5FVIDEO&share=cgrXbOHTJe39RoL5qiPAkSHzEgUDUd3oTbMIVTWlx1DNWfmOlw) >> >>
+endobj
+xref
+59 1
+0000642419 00000 n 
+60 1
+0000642581 00000 n 
+58 1
+0000642264 00000 n 
+55 1
+0000640688 00000 n 
+54 1
+0000640886 00000 n 
+trailer
+<< /Size 61 /Root 1 0 R /Prev 640498 >>
+startxref
+642950
+%%EOF

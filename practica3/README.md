@@ -217,7 +217,8 @@ enlace al video corto. Usa una cuenta de demostración distinta a tu cuenta pers
 - URL pública configurada en Render: https://la-cripta-practica3.onrender.com
   Comprueba que responda antes de entregar; el plan gratuito puede tardar en arrancar.
 - Usuario de demostración: créalo en Supabase y entrégalo en privado a la docente.
-- Video de máximo 3 minutos: pendiente de grabar desde la aplicación publicada;
-  el [guion de grabación](./GUION_VIDEO_PRACTICA_3.md) tiene la secuencia sugerida.
+- Video de máximo 3 minutos: [PRACTICA-3_IA_VIDEO en SharePoint](https://uleam-my.sharepoint.com/:f:/r/personal/e1351381817_live_uleam_edu_ec/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fe1351381817%5Flive%5Fuleam%5Fedu%5Fec%2FDocuments%2FPRACTICA%2D3%5FIA%5FVIDEO&share=cgrXbOHTJe39RoL5qiPAkSHzEgUDUd3oTbMIVTWlx1DNWfmOlw).
+  El [guion de grabación](./GUION_VIDEO_PRACTICA_3.md) tiene la secuencia sugerida.
 - Informe PDF preparado en [informe-practica3.pdf](./informe-practica3.pdf), con
-  arquitectura, decisiones, instalación, límites y las 12 capturas de evidencia.
+  arquitectura, decisiones, instalación, límites, las 12 capturas de evidencia y
+  enlaces clicables a la aplicación, al repositorio y al video.
