@@ -143,6 +143,8 @@ function App({ supabase }: Props) {
   const [notice, setNotice] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const activeIdRef = useRef<string | null>(null);
+  const messageRequestRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -155,6 +157,8 @@ function App({ supabase }: Props) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      messageRequestRef.current += 1;
+      activeIdRef.current = null;
       setSession(nextSession);
       setAuthReady(true);
       setConversations([]);
@@ -206,20 +210,35 @@ function App({ supabase }: Props) {
   }, [messages, busy]);
 
   async function selectConversation(conversationId: string) {
+    const requestId = ++messageRequestRef.current;
     setNotice("");
+    activeIdRef.current = conversationId;
     setActiveId(conversationId);
     setMessages([]);
     try {
       const response = await apiRequest<{ messages: ChatMessage[] }>(
         `/conversations/${conversationId}/messages`,
       );
+      if (
+        requestId !== messageRequestRef.current ||
+        activeIdRef.current !== conversationId
+      ) {
+        return;
+      }
       setMessages(response.messages);
     } catch (error) {
+      if (
+        requestId !== messageRequestRef.current ||
+        activeIdRef.current !== conversationId
+      ) {
+        return;
+      }
       setNotice(error instanceof Error ? error.message : "No se cargó la conversación.");
     }
   }
 
   async function createConversation() {
+    const requestId = ++messageRequestRef.current;
     setNotice("");
     try {
       const response = await apiRequest<{ conversation: Conversation }>(
@@ -227,6 +246,8 @@ function App({ supabase }: Props) {
         { method: "POST" },
       );
       setConversations((current) => [response.conversation, ...current]);
+      if (requestId !== messageRequestRef.current) return;
+      activeIdRef.current = response.conversation.id;
       setActiveId(response.conversation.id);
       setMessages([]);
     } catch (error) {
@@ -250,7 +271,9 @@ function App({ supabase }: Props) {
       setConversations((current) =>
         current.filter((item) => item.id !== conversation.id),
       );
-      if (activeId === conversation.id) {
+      if (activeIdRef.current === conversation.id) {
+        messageRequestRef.current += 1;
+        activeIdRef.current = null;
         setActiveId(null);
         setMessages([]);
       }
@@ -268,6 +291,7 @@ function App({ supabase }: Props) {
     const content = draft.trim();
     if (!content || busy) return;
     setNotice("");
+    const requestId = ++messageRequestRef.current;
     let conversationId = activeId;
     if (!conversationId) {
       try {
@@ -276,6 +300,11 @@ function App({ supabase }: Props) {
           { method: "POST" },
         );
         conversationId = response.conversation.id;
+        if (requestId !== messageRequestRef.current) {
+          setNotice("Se creó una conversación, pero el mensaje quedó sin enviar porque cambiaste de conversación.");
+          return;
+        }
+        activeIdRef.current = conversationId;
         setActiveId(conversationId);
         setConversations((current) => [response.conversation, ...current]);
       } catch (error) {
@@ -293,11 +322,21 @@ function App({ supabase }: Props) {
         method: "POST",
         body: JSON.stringify({ message: content }),
       });
-      setMessages(response.messages);
+      if (
+        requestId === messageRequestRef.current &&
+        activeIdRef.current === conversationId
+      ) {
+        setMessages(response.messages);
+      }
       await refreshConversations();
     } catch (error) {
-      setDraft(content);
-      setNotice(error instanceof Error ? error.message : "El agente no pudo responder.");
+      if (
+        requestId === messageRequestRef.current &&
+        activeIdRef.current === conversationId
+      ) {
+        setDraft(content);
+        setNotice(error instanceof Error ? error.message : "El agente no pudo responder.");
+      }
     } finally {
       setBusy(false);
     }
