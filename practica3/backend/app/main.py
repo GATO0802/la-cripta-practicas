@@ -625,7 +625,8 @@ async def send_message(
         raise HTTPException(
             status_code=502,
             detail=(
-                "El agente no pudo responder. Revisa Gemini, la búsqueda web "
+                "El agente no pudo responder. Revisa el proveedor de IA, "
+                "la búsqueda web "
                 "y la conexión a Supabase."
             ),
         ) from exc
