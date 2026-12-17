@@ -145,22 +145,31 @@ function App({ supabase }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const activeIdRef = useRef<string | null>(null);
   const messageRequestRef = useRef(0);
+  const authChangeRef = useRef(0);
+  const userIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    const initialAuthChange = authChangeRef.current;
     supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
+      if (!active || authChangeRef.current !== initialAuthChange) return;
       if (error) setNotice(error.message);
+      userIdRef.current = data.session?.user.id ?? null;
       setSession(data.session);
       setAuthReady(true);
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      messageRequestRef.current += 1;
-      activeIdRef.current = null;
+      authChangeRef.current += 1;
+      const nextUserId = nextSession?.user.id ?? null;
+      const userChanged = userIdRef.current !== nextUserId;
+      userIdRef.current = nextUserId;
       setSession(nextSession);
       setAuthReady(true);
+      if (!userChanged) return;
+      messageRequestRef.current += 1;
+      activeIdRef.current = null;
       setConversations([]);
       setActiveId(null);
       setMessages([]);
