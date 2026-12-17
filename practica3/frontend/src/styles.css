@@ -577,6 +577,114 @@ button:disabled {
   white-space: pre-wrap;
 }
 
+.message-markdown {
+  color: #39454a;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.message-markdown > :first-child {
+  margin-top: 0;
+}
+
+.message-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.message-markdown p,
+.message-markdown ul,
+.message-markdown ol,
+.message-markdown blockquote,
+.message-markdown pre,
+.message-markdown table {
+  margin: 0 0 12px;
+}
+
+.message-markdown h1,
+.message-markdown h2,
+.message-markdown h3,
+.message-markdown h4 {
+  margin: 18px 0 8px;
+  color: #24343a;
+  line-height: 1.4;
+}
+
+.message-markdown h1 {
+  font-size: 20px;
+}
+
+.message-markdown h2 {
+  font-size: 17px;
+}
+
+.message-markdown h3,
+.message-markdown h4 {
+  font-size: 15px;
+}
+
+.message-markdown ul,
+.message-markdown ol {
+  padding-left: 22px;
+}
+
+.message-markdown li + li {
+  margin-top: 4px;
+}
+
+.message-markdown a {
+  color: var(--teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.message-markdown table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.message-markdown th,
+.message-markdown td {
+  min-width: 100px;
+  padding: 7px 9px;
+  border: 1px solid #dfe5e2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.message-markdown th {
+  background: #f2f6f4;
+  font-weight: 700;
+}
+
+.message-markdown blockquote {
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid #a9c9c0;
+  color: #5b686c;
+}
+
+.message-markdown pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f3f5f4;
+}
+
+.message-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f0f3f2;
+  font-family: Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.message-markdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
 .thinking {
   display: flex;
   gap: 4px;

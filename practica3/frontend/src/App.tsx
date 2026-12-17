@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 
 type Props = {
@@ -443,7 +445,25 @@ function App({ supabase }: Props) {
                 <span className="message-label">
                   {message.role === "assistant" ? "La Cripta" : "Tú"}
                 </span>
-                <p>{message.content}</p>
+                {message.role === "assistant" ? (
+                  <div className="message-markdown">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        a: ({ children, href }) => (
+                          <a href={href} rel="noreferrer" target="_blank">
+                            {children}
+                          </a>
+                        ),
+                        img: ({ alt }) => <span>{alt}</span>,
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
+                ) : (
+                  <p>{message.content}</p>
+                )}
               </div>
             </article>
           ))}
